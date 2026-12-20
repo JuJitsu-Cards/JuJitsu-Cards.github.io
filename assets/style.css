@@ -1,0 +1,260 @@
+@font-face {
+    font-family: 'Lexend';
+    src: url('../assets/Lexend.ttf');
+}
+
+:root {
+    --background: #1e1e1e;
+    --text-color: #f3f3f3;
+    --second-text-color: #b3b3b3;
+    --card: #1e1e1e;
+    --accent: #f0c020;
+    --good: #66bb6a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  text-align: center;
+  background: var(--background);
+  font-family: 'Lexend';
+}
+
+h1, h2, h3, h4, h5, h6, p, a,  label{
+  margin: 0;
+  text-decoration: none;
+}
+
+.a-default {
+    text-decoration: underline;
+}
+
+h1 {
+  font-size: 3rem;
+}
+
+h1, h2 {
+  color: var(--text-color);
+}
+
+h3, h4, h5, h6, p, label {
+  color: var(--second-text-color);
+}
+
+a {
+  color: var(--text-color);
+}
+
+abbr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+header {
+    margin: 100px 0;
+}
+
+.row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0
+}
+
+.button, .main-button {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--card);
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.main-button {
+    background: var(--accent);
+}
+
+.main-button h2 {
+    color: var(--background);
+}
+
+.button[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed
+}
+
+.message:empty {
+    display: none
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: center
+}
+
+.big {
+    padding: 18px
+}
+
+
+.wrapper {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px;
+    text-align: left
+}
+
+/* Cards */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+    gap: 12px
+}
+
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    aspect-ratio: 5/7;
+    min-width: 0;
+    padding: 7px;
+    border: 4px solid #e8c500;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text-color);
+    text-align: left;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25)
+}
+
+button.card {
+    cursor: pointer
+}
+
+button.card:hover:not([disabled]) {
+    transform: translateY(-3px)
+}
+
+.card.ending {
+    border-color: #9aa7b0
+}
+
+.card[disabled] {
+    opacity: 0.4;
+    cursor: not-allowed
+}
+
+.card.selected {
+    outline: 4px solid var(--text-color);
+    outline-offset: 2px
+}
+
+.card.selected::after {
+    content: "✓";
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--text-color);
+    color: var(--background);
+}
+
+.card h3 {
+    margin: 0;
+    line-height: 1.15;
+    min-height: 30px;
+    display: flex;
+    align-items: center
+}
+
+.art {
+    flex: 1;
+    min-height: 50px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg,#ffe680,#e0a800)
+}
+
+.ending .art {
+    background: linear-gradient(135deg,#dfe6ea,#8fa0aa)
+}
+
+.tag {
+    line-height: 1.2;
+    color: var(--muted)
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.stat span {
+    width: 26px;
+}
+
+.stat em {
+    width: 30px;
+    text-align: right;
+}
+
+.stat i {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden
+}
+
+.stat b {
+    display: block;
+    height: 100%;
+    background: var(--accent)
+}
+
+
+/* Fight screen */
+
+.bar {
+    height: 14px;
+    background: var(--line);
+    border-radius: 7px;
+    overflow: hidden;
+    margin: 2px 0 10px
+}
+
+.bar i {
+    display: block;
+    height: 100%;
+    background: var(--good);
+    transition: width 0.4s
+}
+
+.log {
+    max-height: 200px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+    background: var(--card);
+}

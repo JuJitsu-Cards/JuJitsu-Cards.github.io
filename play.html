@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Jujitsu Cards - Fight</title>
+	<link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+	<main class="wrapper">
+		<div class="row"><a class="button" href="index.html">← Quit</a></div>
+
+		<div><b>You</b>: <span id="hp0">100</span> HP<span id="st0"></span></div>
+		<div class="bar"><i id="bar0" style="width:100%"></i></div>
+		<div><b>Computer</b>: <span id="hp1">100</span> HP<span id="st1"></span></div>
+		<div class="bar"><i id="bar1" style="width:100%"></i></div>
+		<p class="muted">Turn <span id="turn">1</span> of 10 · Computer has <span id="left"></span> left</p>
+
+		<!-- Only one of these four sections is visible at a time -->
+		<section id="waiting" hidden>
+			<p id="waitText" class="muted"></p>
+		</section>
+		<section id="openerStep" hidden>
+			<p id="openerPrompt"></p>
+			<div id="handOpeners" class="grid"></div>
+		</section>
+		<section id="endingStep" hidden>
+			<p>Opener: <b id="pickName"></b>. Choose an ending</p>
+			<div id="handEndings" class="grid"></div>
+			<div class="row">
+				<button class="button" onclick="back()">Back</button>
+				<button id="aloneBtn" class="button" onclick="alone()">Play opener alone</button>
+			</div>
+		</section>
+		<section id="result" hidden>
+			<p id="resText" class="result"></p>
+			<div class="row">
+				<button class="button primary" onclick="start()">Fight again</button>
+				<a class="button" href="index.html">Menu</a>
+			</div>
+		</section>
+
+		<h2>Log</h2>
+		<div id="log" class="log"></div>
+	</main>
+	<script src="scripts/data.js"></script>
+	<script src="scripts/common.js"></script>
+	<script src="scripts/play.js"></script>
+</body>
+
+</html>

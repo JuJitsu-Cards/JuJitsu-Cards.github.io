@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Jujitsu Cards - Team</title>
+	<link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+	<main class="wrapper">
+		<div class="row"><a class="button" href="index.html">← Menu</a></div>
+		<h1>Your team</h1>
+		<p class="muted">Tap 5 openers, or use the buttons. All 5 endings are always in your team.</p>
+		<p id="teamMsg" class="message"></p>
+		<div class="row">
+			<button class="button primary" onclick="rand()">🎲 Random</button>
+			<button class="button primary" onclick="strong()">💪 Strongest</button>
+		</div>
+		<h2>Openers (<span id="teamCount">0</span>/5 picked)</h2>
+		<div id="teamOpeners" class="grid"></div>
+		<h2>Endings</h2>
+		<div id="teamEndings" class="grid"></div>
+	</main>
+	<script src="scripts/data.js"></script>
+	<script src="scripts/common.js"></script>
+	<script src="scripts/team.js"></script>
+</body>
+
+</html>
