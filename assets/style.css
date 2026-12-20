@@ -3,6 +3,11 @@
     src: url('../assets/Lexend.ttf');
 }
 
+@font-face {
+    font-family: 'Rye';
+    src: url('../assets/Rye.ttf');
+}
+
 :root {
     --background: #1e1e1e;
     --text-color: #f3f3f3;
@@ -27,6 +32,10 @@ body {
   font-family: 'Lexend';
 }
 
+button, input, select, textarea {
+  font-family: inherit;
+}
+
 h1, h2, h3, h4, h5, h6, p, a,  label{
   margin: 0;
   text-decoration: none;
@@ -38,6 +47,10 @@ h1, h2, h3, h4, h5, h6, p, a,  label{
 
 h1 {
   font-size: 3rem;
+}
+
+.site-title {
+  font-family: 'Rye';
 }
 
 h1, h2 {
