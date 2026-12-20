@@ -4,15 +4,18 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title>Jujitsu Cards - Deck</title>
+	<title>Jujitsu Cards | Deck</title>
+	<link rel="icon" type="image/png" href="assets/logos/JuJitsu Cards Logo.png">
 	<link rel="stylesheet" href="assets/style.css">
 </head>
 
 <body>
-	<main class="wrapper">
-		<div class="row"><a class="button" href="index.html">← Menu</a></div>
-		<h1>Your deck</h1>
+	<header>
+		<h1>◈ Deck ◈</h1>
 		<p>Tap 5 openers, or use the buttons. All 5 endings are always in your deck.</p>
+	</header>
+
+	<div class="wrapper">
 		<p id="deckMsg" class="message"></p>
 		<div class="row">
 			<button class="button" onclick="rand()">🎲 Random</button>
@@ -22,7 +25,10 @@
 		<div id="deckOpeners" class="grid"></div>
 		<h2>Endings</h2>
 		<div id="deckEndings" class="grid"></div>
-	</main>
+	</div>
+
+	<a class="back-button" href="index.html">← Back</a>
+
 	<script src="scripts/data.js"></script>
 	<script src="scripts/common.js"></script>
 	<script src="scripts/deck.js"></script>

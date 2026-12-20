@@ -67,7 +67,7 @@ header {
     margin: 10px 0
 }
 
-.button, .main-button {
+.button, .main-button, .back-button {
     padding: 10px 16px;
     border-radius: 10px;
     border: 1px solid var(--accent);
@@ -85,6 +85,12 @@ header {
 
 .main-button h2 {
     color: var(--background);
+}
+
+.back-button {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
 }
 
 .button[disabled] {
@@ -121,7 +127,7 @@ header {
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
     gap: 12px
 }
 
@@ -179,6 +185,7 @@ button.card:hover:not([disabled]) {
 
 .card h3 {
     margin: 0;
+    font-family: 'Lexend';
     line-height: 1.15;
     min-height: 30px;
     display: flex;
