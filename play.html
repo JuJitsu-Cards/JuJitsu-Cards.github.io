@@ -5,49 +5,98 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Jujitsu Cards | Fight</title>
-	<link rel="icon" type="image/png" href="assets/logos/logo.png">
+	<link rel="icon" type="image/png" href="assets/logos/JuJitsu Cards Logo.png">
 	<link rel="stylesheet" href="assets/style.css">
 </head>
 
-<body>
-	<main class="wrapper">
-		<div class="row"><a class="button" href="index.html">← Quit</a></div>
+<body class="fight">
+	<!-- Faint triangles in the background -->
+	<div class="triangles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
-		<div><b>You</b>: <span id="hp0">100</span> HP<span id="st0"></span></div>
-		<div class="bar"><i id="bar0" style="width:100%"></i></div>
-		<div><b>Computer</b>: <span id="hp1">100</span> HP<span id="st1"></span></div>
-		<div class="bar"><i id="bar1" style="width:100%"></i></div>
-		<p>Turn <span id="turn">1</span> of 10 · Computer has <span id="left"></span> left</p>
+	<!-- Top left: menu button -->
+	<details class="game-menu">
+		<summary aria-label="Menu">☰</summary>
+		<nav>
+			<a class="button" href="index.html">← Quit</a>
+			<button class="button" onclick="start()">Restart fight</button>
+		</nav>
+	</details>
 
-		<!-- Only one of these four sections is visible at a time -->
-		<section id="waiting" hidden>
-			<p id="waitText"></p>
-		</section>
-		<section id="openerStep" hidden>
-			<p id="openerPrompt"></p>
-			<div id="handOpeners" class="grid"></div>
-		</section>
-		<section id="endingStep" hidden>
-			<p>Opener: <b id="pickName"></b>. Choose an ending</p>
-			<div id="handEndings" class="grid"></div>
-			<div class="row">
-				<button class="button" onclick="back()">Back</button>
-				<button id="aloneBtn" class="button" onclick="alone()">Play opener alone</button>
-			</div>
-		</section>
-		<section id="result" hidden>
-			<p id="resText"></p>
+	<!-- Top left: what is happening now -->
+	<section class="phase-panel">
+		<h1 id="phaseTitle"></h1>
+		<div class="phase-bar"><i id="phaseBar"></i><span id="phaseBarText"></span></div>
+		<p id="phaseText"></p>
+	</section>
+
+	<!-- Top: the opponent's hand, face down -->
+	<section id="opponentHand" class="hand opponent-hand" aria-label="Opponent's hand"></section>
+
+	<!-- Top right: the opponent -->
+	<section class="player-panel opponent-panel">
+		<p id="bonus1" class="bonus-label"></p>
+		<div class="health-bar">
+			<i id="bar1"></i>
+			<span><b id="hp1">100</b>
+				<svg class="heart" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+					<path
+						d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+				</svg>
+			</span>
+		</div>
+		<h2 class="player-name">Computer</h2>
+		<p id="info1" class="player-info"></p>
+		<div class="avatar opponent-avatar">CPU</div>
+		<span id="damage1" class="damage-pop"></span>
+	</section>
+
+	<!-- Middle: the cards that were just played -->
+	<section class="play-table">
+		<div id="tableCards" class="table-cards"></div>
+		<p id="tableText"></p>
+		<div id="tableButtons" class="row" hidden>
+			<button class="button" onclick="back()">Back</button>
+			<button id="aloneBtn" class="button" onclick="alone()">Play opener alone</button>
+		</div>
+	</section>
+
+	<!-- Bottom: your hand -->
+	<section id="playerHand" class="hand player-hand" aria-label="Your hand"></section>
+
+	<!-- Bottom left: you -->
+	<section class="player-panel your-panel">
+		<div class="avatar your-avatar">You</div>
+		<h2 class="player-name">You</h2>
+		<div class="health-bar">
+			<i id="bar0"></i>
+			<span><b id="hp0">100</b>
+				<svg class="heart" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+					<path
+						d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+				</svg>
+			</span>
+		</div>
+		<p id="bonus0" class="bonus-label"></p>
+		<p id="info0" class="player-info"></p>
+		<span id="damage0" class="damage-pop"></span>
+	</section>
+
+	<!-- Bottom right: what happened, like a chat -->
+	<aside class="chat-box">
+		<h3>Battle log</h3>
+		<div id="log" class="log"></div>
+	</aside>
+
+	<!-- Shown when the fight is over -->
+	<section id="result" class="result-overlay" hidden>
+		<div class="result-box">
+			<h2 id="resText"></h2>
 			<div class="row">
 				<button class="button" onclick="start()">Fight again</button>
 				<a class="button" href="index.html">Menu</a>
 			</div>
-		</section>
-
-		<h2>Log</h2>
-		<div id="log" class="log"></div>
-	</main>
-
-	<a class="back-button" href="index.html">← Back</a>
+		</div>
+	</section>
 
 	<script src="scripts/data.js"></script>
 	<script src="scripts/common.js"></script>
