@@ -1,32 +1,68 @@
-// All card data. Edit the numbers here to change the stats.
-// Opener:  name | Effectiveness | Style | Impact | already ends with | leaves opponent
-//   "already ends with": N nothing, S Strike, L Lock, C Choke, P Pressure   "leaves opponent": S Standing, G Ground
-// Ending:  name | type (S/L/C/P) | works from (S Standing, G Ground, A Any) | Effectiveness | Style | Impact
-const TN={N:"nothing",S:"Strike",L:"Lock",C:"Choke",P:"Pressure"},FN={S:"Standing",G:"Ground",A:"Any"},IC={S:"👊",L:"🔒",C:"🌀",P:"📍"};
-const O=`Rear Choke (Bent Arms)|.70|.10|.16|C|S
-Rear Choke (Straight Arms)|.55|.10|.20|C|S
-Front Choke (Straight Arms)|.50|.15|.21|C|S
-Front Choke (Bent Arms)|.65|.15|.17|C|S
-Low Punch Defense|.80|.05|.11|N|S
-Double Punch Defense|.60|.10|.17|N|S
-Side Fall and Knee Kicks|.45|.25|.22|S|S
-O Goshi|.65|.15|.15|N|G
-Ground Choke: Side|.65|.10|.18|C|G
-Ground Choke: From Above|.50|.15|.22|C|G
-Ground Choke: Between the Legs|.40|.25|.28|C|G
-Ground Choke: From Behind|.60|.10|.20|C|G
-Ground Kick Defense|.85|.10|.09|N|G
-Standing Control: High Punch|.70|.10|.14|N|S
-Standing Control: Straight Punch|.65|.15|.15|N|S
-Standing Control: Double Circular|.55|.20|.18|N|S
-Standing Control: Grab and Slap|.80|.25|.10|S|S
-Kote Gaeshi (Yielding)|.50|.25|.21|L|G
-Wall Push Arm Lock|.45|.20|.24|L|S
-Knife Defense|.30|.40|.35|N|S
-Straight Punch + 4 Strikes|.50|.20|.22|S|G
-Hair Grab Defense (Sankio)|.55|.15|.20|L|G`.split("\n").map(l=>{const[n,e,s,i,en,po]=l.split("|");return{n,e:+e,s:+s,i:+i,en,po,belt:"Y"}});
-const E=`Punch to Face|S|A|.80|.20|.05
-Painful Pressure|P|A|.75|.10|.04
-Armbar (Ude Hishigi Juji Gatame)|L|G|.50|.25|.09
-Slap|S|S|.85|.20|.03
-Kick to the Knee|S|S|.70|.15|.05`.split("\n").map(l=>{const[n,t,f,e,s,i]=l.split("|");return{n,t,f,e:+e,s:+s,i:+i}});
+const TN = {
+  N: "nothing",
+  S: "Strike",
+  L: "Lock",
+  C: "Choke",
+  P: "Pressure"
+};
+
+const FN = {
+  S: "Standing",
+  G: "Ground",
+  A: "Any"
+};
+
+const IC = {
+  S: "👊",
+  L: "🔒",
+  C: "🌀",
+  P: "📍"
+};
+
+const O = [
+  { name: "Rear Choke (Bent Arms)", effectiveness: 0.70, style: 0.10, impact: 0.16, endsWith: "C", leavesOpponent: "S", belt: "Y" },
+  { name: "Rear Choke (Straight Arms)", effectiveness: 0.55, style: 0.10, impact: 0.20, endsWith: "C", leavesOpponent: "S", belt: "Y" },
+  { name: "Front Choke (Straight Arms)", effectiveness: 0.50, style: 0.15, impact: 0.21, endsWith: "C", leavesOpponent: "S", belt: "Y" },
+  { name: "Front Choke (Bent Arms)", effectiveness: 0.65, style: 0.15, impact: 0.17, endsWith: "C", leavesOpponent: "S", belt: "Y" },
+  { name: "Low Punch Defense", effectiveness: 0.80, style: 0.05, impact: 0.11, endsWith: "N", leavesOpponent: "S", belt: "Y" },
+  { name: "Double Punch Defense", effectiveness: 0.60, style: 0.10, impact: 0.17, endsWith: "N", leavesOpponent: "S", belt: "Y" },
+  { name: "Side Fall and Knee Kicks", effectiveness: 0.45, style: 0.25, impact: 0.22, endsWith: "S", leavesOpponent: "S", belt: "Y" },
+  { name: "O Goshi", effectiveness: 0.65, style: 0.15, impact: 0.15, endsWith: "N", leavesOpponent: "G", belt: "Y" },
+  { name: "Ground Choke: Side", effectiveness: 0.65, style: 0.10, impact: 0.18, endsWith: "C", leavesOpponent: "G", belt: "Y" },
+  { name: "Ground Choke: From Above", effectiveness: 0.50, style: 0.15, impact: 0.22, endsWith: "C", leavesOpponent: "G", belt: "Y" },
+  { name: "Ground Choke: Between the Legs", effectiveness: 0.40, style: 0.25, impact: 0.28, endsWith: "C", leavesOpponent: "G", belt: "Y" },
+  { name: "Ground Choke: From Behind", effectiveness: 0.60, style: 0.10, impact: 0.20, endsWith: "C", leavesOpponent: "G", belt: "Y" },
+  { name: "Ground Kick Defense", effectiveness: 0.85, style: 0.10, impact: 0.09, endsWith: "N", leavesOpponent: "G", belt: "Y" },
+  { name: "Standing Control: High Punch", effectiveness: 0.70, style: 0.10, impact: 0.14, endsWith: "N", leavesOpponent: "S", belt: "Y" },
+  { name: "Standing Control: Straight Punch", effectiveness: 0.65, style: 0.15, impact: 0.15, endsWith: "N", leavesOpponent: "S", belt: "Y" },
+  { name: "Standing Control: Double Circular", effectiveness: 0.55, style: 0.20, impact: 0.18, endsWith: "N", leavesOpponent: "S", belt: "Y" },
+  { name: "Standing Control: Grab and Slap", effectiveness: 0.80, style: 0.25, impact: 0.10, endsWith: "S", leavesOpponent: "S", belt: "Y" },
+  { name: "Kote Gaeshi (Yielding)", effectiveness: 0.50, style: 0.25, impact: 0.21, endsWith: "L", leavesOpponent: "G", belt: "Y" },
+  { name: "Wall Push Arm Lock", effectiveness: 0.45, style: 0.20, impact: 0.24, endsWith: "L", leavesOpponent: "S", belt: "Y" },
+  { name: "Knife Defense", effectiveness: 0.30, style: 0.40, impact: 0.35, endsWith: "N", leavesOpponent: "S", belt: "Y" },
+  { name: "Straight Punch + 4 Strikes", effectiveness: 0.50, style: 0.20, impact: 0.22, endsWith: "S", leavesOpponent: "G", belt: "Y" },
+  { name: "Hair Grab Defense (Sankio)", effectiveness: 0.55, style: 0.15, impact: 0.20, endsWith: "L", leavesOpponent: "G", belt: "Y" }
+].map((card) => ({
+  n: card.name,
+  e: card.effectiveness,
+  s: card.style,
+  i: card.impact,
+  en: card.endsWith,
+  po: card.leavesOpponent,
+  belt: card.belt
+}));
+
+const E = [
+  { name: "Punch to Face", type: "S", from: "A", effectiveness: 0.80, style: 0.20, impact: 0.05 },
+  { name: "Painful Pressure", type: "P", from: "A", effectiveness: 0.75, style: 0.10, impact: 0.04 },
+  { name: "Armbar (Ude Hishigi Juji Gatame)", type: "L", from: "G", effectiveness: 0.50, style: 0.25, impact: 0.09 },
+  { name: "Slap", type: "S", from: "S", effectiveness: 0.85, style: 0.20, impact: 0.03 },
+  { name: "Kick to the Knee", type: "S", from: "S", effectiveness: 0.70, style: 0.15, impact: 0.05 }
+].map((card) => ({
+  n: card.name,
+  t: card.type,
+  f: card.from,
+  e: card.effectiveness,
+  s: card.style,
+  i: card.impact
+}));

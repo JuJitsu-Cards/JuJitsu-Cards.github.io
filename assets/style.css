@@ -200,7 +200,7 @@ button.card:hover:not([disabled]) {
 
 .tag {
     line-height: 1.2;
-    color: var(--muted)
+    color: var(--second-text-color)
 }
 
 .stat {
@@ -222,7 +222,7 @@ button.card:hover:not([disabled]) {
     flex: 1;
     height: 6px;
     border-radius: 3px;
-    background: var(--line);
+    background: var(--background);
     overflow: hidden
 }
 
@@ -237,7 +237,7 @@ button.card:hover:not([disabled]) {
 
 .bar {
     height: 14px;
-    background: var(--line);
+    background: var(--background);
     border-radius: 7px;
     overflow: hidden;
     margin: 2px 0 10px
@@ -253,7 +253,6 @@ button.card:hover:not([disabled]) {
 .log {
     max-height: 200px;
     overflow: auto;
-    border: 1px solid var(--line);
     border-radius: 10px;
     padding: 8px;
     background: var(--card);
