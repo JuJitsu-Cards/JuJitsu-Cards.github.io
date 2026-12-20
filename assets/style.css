@@ -389,11 +389,11 @@ body.fight {
 }
 
 .player-hand {
-    bottom: 0
+    bottom: clamp(0px, 4vh, 40px)
 }
 
 .opponent-hand {
-    top: 0;
+    top: clamp(0px, 4vh, 40px);
     align-items: flex-start
 }
 
@@ -404,7 +404,7 @@ body.fight {
 
 .player-hand .card {
     transform-origin: 50% 120%;
-    transform: translateY(calc(48% + var(--drop, 0px))) rotate(calc(var(--offset, 0) * 6deg))
+    transform: translateY(calc(30% + var(--drop, 0px))) rotate(calc(var(--offset, 0) * 6deg))
 }
 
 .player-hand.raised .card {
@@ -426,7 +426,7 @@ body.fight {
     background: linear-gradient(135deg, #34343a, #1b1b1f);
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
     transform-origin: 50% -20%;
-    transform: translateY(calc(-42% - var(--drop, 0px))) rotate(calc(var(--offset, 0) * -5deg))
+    transform: translateY(calc(-25% - var(--drop, 0px))) rotate(calc(var(--offset, 0) * -5deg))
 }
 
 .card-back-logo {
