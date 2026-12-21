@@ -3,8 +3,8 @@ let G = null;
 const PLAYER_NAMES = ["You", "Computer"];
 
 function playInit() {
-  	if (deckIdx().length < 5) {
-    	store.set("jc_msg", "Pick your deck first: 5 openers, or press Random or Strongest.");
+  	if (deckIds().length < 5 || deckEndingIds().length < 5) {
+    store.set("jc_msg", "Pick your deck first: 5 openers and 5 endings, or press Random or Strongest.");
     	go("deck");
     	return;
   	}
@@ -13,14 +13,17 @@ function playInit() {
 
 function start() {
   	const playerDeck = {
-    	o: deckIdx().map((index) => O[index]),
-    	e: [...E]
-  	};
+    	o: deckIds().map((id) => OPENERS_BY_ID[id]),
+    	e: deckEndingIds().map((id) => ENDINGS_BY_ID[id])
+  };
 
+  	// The computer picks a random belt and 5 openers from it (so it gets Style x2 too),
+  	// plus 5 random endings
+  	const computerBelt = rnd(BELTS);
   	const computerDeck = {
-    	o: shuf(O).slice(0, 5),
-    	e: [...E]
-  	};
+    	o: shuf(O.filter((opener) => opener.belt === computerBelt)).slice(0, 5),
+    	e: shuf(E).slice(0, 5)
+  };
 
   	const starter = Math.random() < 0.5 ? 0 : 1;
 
@@ -33,6 +36,8 @@ function start() {
     	over: false,
     	pick: null,
     	res: "",
+    	lastMove: null,
+    	coinText: "Coin flip: " + (starter ? "the computer starts." : "you start."),
     	log: []
   	};
 
@@ -198,23 +203,15 @@ function popDamage(playerIndex, text) {
 }
 
 function renderPhase(step) {
-  	const turn = Math.min(G.t + 1, 10);
-  	const pickedName = G.pick ? G.pick.n : "";
+	// Only shows whose turn it is
+	const titles = {
+			over: "Fight over",
+			waiting: G.last ? "Opponent's last move" : "Opponent's turn",
+			opener: G.last ? "Your last move" : "Your turn",
+			ending: G.last ? "Your last move" : "Your turn"
+	};
 
-  	const phases = {
-    	over: ["Fight over", G.res],
-    	waiting: [
-      		"Opponent's turn",
-      		G.last ? "The computer gets one last move…" : "Waiting for your opponent…"
-    	],
-    	opener: ["Your turn", (G.last ? "One last move! " : "") + "Choose an opener"],
-    	ending: ["Your turn", "Choose an ending for " + pickedName]
-  	};
-
-  	$("phaseTitle").textContent = phases[step][0];
-  	$("phaseText").textContent = phases[step][1];
-  	$("phaseBar").style.width = Math.min(100, G.t * 10) + "%";
-  	$("phaseBarText").textContent = "Turn " + turn + " / 10";
+	$("phaseTitle").textContent = titles[step];
 }
 
 function renderPlayers() {

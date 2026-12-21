@@ -172,6 +172,15 @@ button.card:hover:not([disabled]) {
     transform: translateY(-3px)
 }
 
+/* Belt colours: the border of an opener shows its belt */
+.card.belt-yellow { border-color: #e8c500 }
+.card.belt-orange { border-color: #f08a24 }
+.card.belt-green { border-color: #3aa655 }
+.card.belt-blue { border-color: #3b82f6 }
+.card.belt-purple { border-color: #9b5de5 }
+.card.belt-brown { border-color: #8b5a2b }
+.card.belt-black { border-color: #0b0b0b; box-shadow: 0 0 0 2px #e5e5e5, 0 3px 8px rgba(0, 0, 0, 0.25) }
+
 .card.ending {
     border-color: #9aa7b0
 }
@@ -288,6 +297,21 @@ body.fight {
 .triangles i:nth-child(5) { left: 80%; top: 30%; width: 120px; height: 104px }
 .triangles i:nth-child(6) { left: 90%; top: 62%; width: 80px; height: 70px }
 
+/* The second six are only an outline (a thin triangle line) */
+.triangles i.outline {
+    background: rgba(240, 192, 32, 0.28);
+    clip-path: polygon(evenodd,
+        50% 0, 0 100%, 100% 100%, 50% 0,
+        50% 6px, 5px calc(100% - 3px), calc(100% - 5px) calc(100% - 3px), 50% 6px)
+}
+
+.triangles i:nth-child(7) { left: 3%; top: 62%; width: 130px; height: 113px }
+.triangles i:nth-child(8) { left: 34%; top: 44%; width: 150px; height: 130px }
+.triangles i:nth-child(9) { left: 52%; top: 66%; width: 100px; height: 87px }
+.triangles i:nth-child(10) { left: 72%; top: 20%; width: 110px; height: 95px }
+.triangles i:nth-child(11) { left: 86%; top: 46%; width: 180px; height: 156px }
+.triangles i:nth-child(12) { left: 28%; top: 8%; width: 70px; height: 61px }
+
 /* Top left: menu button */
 .game-menu {
     position: fixed;
@@ -333,39 +357,6 @@ body.fight {
 
 .phase-panel h1 {
     font-size: 2rem
-}
-
-.phase-panel p {
-    margin-top: 8px;
-    font-size: 1.2rem;
-    color: var(--text-color)
-}
-
-.phase-bar {
-    position: relative;
-    height: 22px;
-    margin-top: 8px;
-    border-radius: 4px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.14)
-}
-
-.phase-bar i {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 0;
-    background: var(--accent);
-    transition: width 0.4s
-}
-
-.phase-bar span {
-    position: relative;
-    display: block;
-    line-height: 22px;
-    padding-left: 12px;
-    font-size: 0.8rem;
-    color: var(--text-color);
-    mix-blend-mode: difference
 }
 
 /* Hands: the cards are fanned out and overlap */
@@ -656,4 +647,15 @@ body.fight {
 .result-box .row {
     justify-content: center;
     margin-top: 20px
+}
+
+/* Deck page: belt tabs and the names of the picked cards */
+.tab.active {
+    background: var(--accent);
+    color: var(--background)
+}
+
+.summary {
+    margin: 4px 0 10px;
+    font-size: 0.85rem
 }

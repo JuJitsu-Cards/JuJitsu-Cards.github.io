@@ -11,7 +11,11 @@
 
 <body class="fight">
 	<!-- Faint triangles in the background -->
-	<div class="triangles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+	<div class="triangles" aria-hidden="true">
+		<i></i><i></i><i></i><i></i><i></i><i></i>
+		<i class="outline"></i><i class="outline"></i><i class="outline"></i><i class="outline"></i><i
+			class="outline"></i><i class="outline"></i>
+	</div>
 
 	<!-- Top left: menu button -->
 	<details class="game-menu">
@@ -22,11 +26,9 @@
 		</nav>
 	</details>
 
-	<!-- Top left: what is happening now -->
+	<!-- Top left: whose turn it is -->
 	<section class="phase-panel">
 		<h1 id="phaseTitle"></h1>
-		<div class="phase-bar"><i id="phaseBar"></i><span id="phaseBarText"></span></div>
-		<p id="phaseText"></p>
 	</section>
 
 	<!-- Top: the opponent's hand, face down -->

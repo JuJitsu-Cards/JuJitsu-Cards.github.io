@@ -11,9 +11,11 @@ const shuf = (items) => {
     	.map((entry) => entry[1]);
 };
 
-const score = (opener) => {
-  	const styleBonus = 1 + Math.min(1, opener.s * 2) / 2;
-  	return opener.e * opener.i * styleBonus;
+// Average damage of a card. Works for openers and endings.
+// withBonus = true counts the Style x2 bonus of a deck made of one belt.
+const score = (item, withBonus = true) => {
+  const style = withBonus ? Math.min(1, item.s * 2) : item.s;
+  return item.e * item.i * (1 + style / 2);
 };
 
 function go(page) {
@@ -53,8 +55,18 @@ const store = {
   	}
 };
 
-const deckIdx = () => {
-  	return store.get("jc_deck", []).filter((index) => O[index]);
+// Decks are saved as card ids (for example "yellow-03" or "ending-02").
+// Older saves used a position number: those were all yellow cards, so they are converted.
+const oldIndexToId = (value) => {
+  	return typeof value === "number" ? "yellow-" + String(value + 1).padStart(2, "0") : value;
+};
+
+const deckIds = () => {
+  	return store.get("jc_deck", []).map(oldIndexToId).filter((id) => OPENERS_BY_ID[id]);
+};
+
+const deckEndingIds = () => {
+  	return store.get("jc_endings", []).filter((id) => ENDINGS_BY_ID[id]);
 };
 
 function bad(opener, ending) {
@@ -94,7 +106,8 @@ function card(cardData, kind, options = {}) {
 
   	const note = options.note ? `<div class="tag">✗ ${options.note}</div>` : "";
   	const attr = options.attr ? ` ${options.attr}` : "";
-  	const className = `card${isEnding ? " ending" : ""}${options.cls || ""}`;
+  	const beltClass = isEnding ? "" : ` belt-${cardData.belt}`;
+  	const className = `card${isEnding ? " ending" : beltClass}${options.cls || ""}`;
 
   	return `
     	<${tagName} class="${className}"${attr}>
