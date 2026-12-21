@@ -121,3 +121,9 @@ function card(cardData, kind, options = {}) {
     	</${tagName}>
   	`;
 }
+
+// Starting HP of a deck: the HP of the highest belt among its openers
+const deckHp = (openers) => {
+  const highest = Math.max(...openers.map((opener) => BELTS.indexOf(opener.belt)));
+  return BELT_HP[BELTS[highest]];
+};

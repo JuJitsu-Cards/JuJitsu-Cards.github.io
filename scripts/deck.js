@@ -11,8 +11,13 @@ function deckInit() {
   	const pickedOpeners = deckIds();
   	const pickedEndings = deckEndingIds();
 
-  	$("deckMsg").textContent = store.get("jc_msg", "");
-  	store.set("jc_msg", "");
+    $("deckMsg").textContent = store.get("jc_msg", "");
+    store.set("jc_msg", "");
+
+    // The HP of this deck (it depends on the highest belt in it)
+    $("deckHp").textContent = pickedOpeners.length
+		? "Your HP with this deck: " + deckHp(pickedOpeners.map((id) => OPENERS_BY_ID[id]))
+		: "";
 
   	$("deckCount").textContent = pickedOpeners.length;
   	$("endingCount").textContent = pickedEndings.length;

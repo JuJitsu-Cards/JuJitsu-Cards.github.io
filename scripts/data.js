@@ -22,6 +22,18 @@ const IC = {
 // The order of the belts, from the first to the last
 const BELTS = ["yellow", "orange", "green", "blue", "purple", "brown", "black"];
 
+// Starting HP. It depends on the highest belt in your deck: the higher the belt, the more HP.
+// Change these numbers to tune it (at 100 to 140, about half of the fights end in a knockout at every belt).
+const BELT_HP = {
+	yellow: 100,
+	orange: 125,
+	green: 150,
+	blue: 175,
+	purple: 200,
+	brown: 225,
+	black: 250
+};
+
 // Every card has a fixed id. Saved decks use the id, so you can add, remove or
 // reorder cards without breaking anyone's deck. Never change an id once it is used.
 

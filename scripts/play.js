@@ -25,11 +25,14 @@ function start() {
     	e: shuf(E).slice(0, 5)
   };
 
+  	const startingHp = [deckHp(playerDeck.o), deckHp(computerDeck.o)];
+
   	const starter = Math.random() < 0.5 ? 0 : 1;
 
   	G = {
     	decks: [playerDeck, computerDeck],
-    	hp: [100, 100],
+    	hp: [...startingHp],
+    	maxHp: [...startingHp],
     	st: starter,
    	 	t: 0,
     	last: false,
@@ -220,7 +223,7 @@ function renderPlayers() {
     	const started = G.st === playerIndex ? " · started" : "";
 
     	$("hp" + playerIndex).textContent = G.hp[playerIndex];
-    	$("bar" + playerIndex).style.width = G.hp[playerIndex] + "%";
+    	$("bar" + playerIndex).style.width = (G.hp[playerIndex] / G.maxHp[playerIndex]) * 100 + "%";
     	$("bonus" + playerIndex).textContent = G.bonus[playerIndex] ? "Style ×2" : "";
     	$("info" + playerIndex).textContent = endingsLeft + " endings left" + started;
   	});
