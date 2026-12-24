@@ -10,12 +10,50 @@
 </head>
 
 <body>
-	<div class="wrapper">
+	<header>
 		<h1>◈ Scrap ◈</h1>
-		<p>Coming soon.</p>
+		<p>Turn cards into tokens. A scrapped card is destroyed for good, and so is its number.</p>
+	</header>
+
+	<div class="wrapper">
+		<p id="scrapMsg" class="message"></p>
+		<p class="summary">Tokens: <b id="scrapTokens">0</b> · Normal = 1 token, Holo = 2, Foil = 3, Holofoil = 4</p>
+
+		<div id="scrapTabs" class="row">
+			<button class="button tab" data-tab="extras" onclick="showTab('extras')">Extra copies</button>
+			<button class="button tab" data-tab="yellow" onclick="showTab('yellow')">Yellow</button>
+			<button class="button tab" data-tab="orange" onclick="showTab('orange')">Orange</button>
+			<button class="button tab" data-tab="green" onclick="showTab('green')">Green</button>
+			<button class="button tab" data-tab="blue" onclick="showTab('blue')">Blue</button>
+			<button class="button tab" data-tab="purple" onclick="showTab('purple')">Purple</button>
+			<button class="button tab" data-tab="brown" onclick="showTab('brown')">Brown</button>
+			<button class="button tab" data-tab="black" onclick="showTab('black')">Black</button>
+		</div>
+		<p id="scrapEmpty" class="summary" hidden></p>
+		<div id="scrapCards" class="grid"></div>
+	</div>
+
+	<div class="scrap-bar">
+		<div id="scrapConfirm" class="confirm-box" hidden>
+			<p id="confirmText"></p>
+			<div class="row">
+				<button class="button" onclick="confirmScrap()">Yes, destroy them forever</button>
+				<button class="button" onclick="cancelScrap()">Cancel</button>
+			</div>
+		</div>
+		<p id="scrapSummary" class="summary"></p>
+		<div class="row">
+			<button id="scrapButton" class="button" onclick="askScrap()" disabled>Scrap selected</button>
+			<button class="button" onclick="clearSelection()">Clear selection</button>
+		</div>
 	</div>
 
 	<a class="back-button" href="index.html">← Back</a>
+
+	<script src="scripts/data.js"></script>
+	<script src="scripts/common.js"></script>
+	<script src="scripts/save.js"></script>
+	<script src="scripts/scrap.js"></script>
 </body>
 
 </html>

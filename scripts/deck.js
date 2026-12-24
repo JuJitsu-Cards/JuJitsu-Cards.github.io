@@ -1,4 +1,5 @@
-// Deck page: the page itself is in deck.html, this file draws the cards and handles picking.
+// Deck page: the page itself is in deck.html, this file draws your cards and handles picking.
+// A deck holds numbered copies you own: 5 openers and up to 5 endings.
 
 // Which belt tab is open for the openers and for the endings
 let openerBelt = "yellow";
@@ -6,25 +7,45 @@ let endingBelt = "yellow";
 
 const sumOf = (items, getValue) => items.reduce((total, item) => total + getValue(item), 0);
 
+// Your copies of one kind and belt, in the same order as the card list
+function ownedCopies(save, kind, belt) {
+    return save.copies
+        .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
+        .sort((a, b) => {
+            const list = kind === "o" ? O : E;
+            return list.indexOf(cardOf(a)) - list.indexOf(cardOf(b)) || a.serial - b.serial;
+        });
+}
+
+function pickedCard(save, copy, listName) {
+    return save[listName].includes(copy.serial);
+}
+
 function deckInit() {
     const scrollY = window.scrollY;
-    const pickedOpeners = deckIds();
-    const pickedEndings = deckEndingIds();
+    const save = getSave();
+
+    // Forget copies that are not yours any more
+    save.deck = deckCopies(save, "deck").map((copy) => copy.serial);
+    save.endingDeck = deckCopies(save, "endingDeck").map((copy) => copy.serial);
+
+    const pickedOpeners = deckCopies(save, "deck");
+    const pickedEndings = deckCopies(save, "endingDeck");
 
     $("deckMsg").textContent = store.get("jc_msg", "");
     store.set("jc_msg", "");
 
     // The HP of this deck (it depends on the highest belt in it)
     $("deckHp").textContent = pickedOpeners.length
-        ? "Your HP with this deck: " + deckHp(pickedOpeners.map((id) => OPENERS_BY_ID[id]))
+        ? "Your HP with this deck: " + deckHp(pickedOpeners.map(cardOf))
         : "";
 
     $("deckCount").textContent = pickedOpeners.length;
     $("endingCount").textContent = pickedEndings.length;
 
     // Names of the picked cards, so you can see them whichever tab is open
-    $("openerSummary").textContent = pickedOpeners.map((id) => OPENERS_BY_ID[id].n).join(" · ");
-    $("endingSummary").textContent = pickedEndings.map((id) => ENDINGS_BY_ID[id].n).join(" · ");
+    $("openerSummary").textContent = pickedOpeners.map((copy) => cardOf(copy).n + " #" + copy.serial).join(" · ");
+    $("endingSummary").textContent = pickedEndings.map((copy) => cardOf(copy).n + " #" + copy.serial).join(" · ");
 
     document.querySelectorAll("#openerTabs .tab").forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.belt === openerBelt);
@@ -34,19 +55,25 @@ function deckInit() {
         tab.classList.toggle("active", tab.dataset.belt === endingBelt);
     });
 
-    $("deckOpeners").innerHTML = O.filter((opener) => opener.belt === openerBelt).map((opener) => {
-        return card(opener, "o", {
+    const openers = ownedCopies(save, "o", openerBelt);
+    const endings = ownedCopies(save, "e", endingBelt);
+
+    $("openerEmpty").hidden = openers.length > 0;
+    $("endingEmpty").hidden = endings.length > 0;
+
+    $("deckOpeners").innerHTML = openers.map((copy) => {
+        return card(copyView(copy), "o", {
             tag: "button",
-            cls: pickedOpeners.includes(opener.id) ? " selected" : "",
-            attr: `onclick="pick('${opener.id}')"`
+            cls: pickedCard(save, copy, "deck") ? " selected" : "",
+            attr: `onclick="pick(${copy.serial})"`
         });
     }).join("");
 
-    $("deckEndings").innerHTML = E.filter((ending) => ending.belt === endingBelt).map((ending) => {
-        return card(ending, "e", {
+    $("deckEndings").innerHTML = endings.map((copy) => {
+        return card(copyView(copy), "e", {
             tag: "button",
-            cls: pickedEndings.includes(ending.id) ? " selected" : "",
-            attr: `onclick="pickEnding('${ending.id}')"`
+            cls: pickedCard(save, copy, "endingDeck") ? " selected" : "",
+            attr: `onclick="pickEnding(${copy.serial})"`
         });
     }).join("");
 
@@ -63,63 +90,82 @@ function showBelt(kind, belt) {
     deckInit();
 }
 
-// Adds the card if it is not picked yet, removes it if it is
-function togglePick(storeKey, currentIds, id, kindName) {
-    let ids = [...currentIds];
+// Adds the copy if it is not picked yet, removes it if it is.
+// You cannot have two copies of the same card in one deck.
+function togglePick(listName, serial, kindName) {
+    const save = getSave();
+    const copy = copyBySerial(save, serial);
+    const picked = deckCopies(save, listName);
 
-    if (ids.includes(id)) {
-        ids = ids.filter((item) => item !== id);
-    } else if (ids.length < 5) {
-        ids.push(id);
-    } else {
+    if (save[listName].includes(serial)) {
+        save[listName] = save[listName].filter((item) => item !== serial);
+    } else if (picked.length >= 5) {
         store.set("jc_msg", `Your deck already has 5 ${kindName}. Tap a picked card to remove it first.`);
+    } else if (picked.some((other) => other.cardId === copy.cardId)) {
+        store.set("jc_msg", `${cardOf(copy).n} is already in your deck (as another copy).`);
+    } else {
+        save[listName].push(serial);
     }
 
-    store.set(storeKey, ids);
+    writeSave(save);
     deckInit();
 }
 
-function pick(id) {
-    togglePick("jc_deck", deckIds(), id, "openers");
+function pick(serial) {
+    togglePick("deck", serial, "openers");
 }
 
-function pickEnding(id) {
-    togglePick("jc_endings", deckEndingIds(), id, "endings");
+function pickEnding(serial) {
+    togglePick("endingDeck", serial, "endings");
 }
+
+const ownedOf = (save, kind) => bestCopyPerCard(save.copies.filter((copy) => kindOf(copy) === kind));
 
 function rand() {
-    store.set("jc_deck", shuf(O).slice(0, 5).map((opener) => opener.id));
-    store.set("jc_endings", shuf(E).slice(0, 5).map((ending) => ending.id));
+    const save = getSave();
+
+    save.deck = shuf(ownedOf(save, "o")).slice(0, 5).map((copy) => copy.serial);
+    save.endingDeck = shuf(ownedOf(save, "e")).slice(0, 5).map((copy) => copy.serial);
+
+    writeSave(save);
     deckInit();
 }
 
-// The best 5 openers: either the best 5 of one belt (they get Style x2),
-// or the best 5 of all cards (no bonus), whichever deals more damage
-function strongestOpeners() {
+// The best 5 openers you own: either the best 5 of one belt (they get Style x2),
+// or the best 5 of all your cards (no bonus), whichever deals more damage
+function strongestOpeners(save) {
+    const owned = ownedOf(save, "o");
+    const scoreOf = (copy, withBonus) => score(cardOf(copy), withBonus);
     let best = null;
 
     BELTS.forEach((belt) => {
-        const top = O.filter((opener) => opener.belt === belt)
-            .sort((a, b) => score(b) - score(a))
+        const top = owned
+            .filter((copy) => cardOf(copy).belt === belt)
+            .sort((a, b) => scoreOf(b, true) - scoreOf(a, true))
             .slice(0, 5);
-        const total = sumOf(top, (opener) => score(opener));
+        const total = sumOf(top, (copy) => scoreOf(copy, true));
 
-        if (!best || total > best.total) {
-            best = { total, cards: top };
+        if (top.length === 5 && (!best || total > best.total)) {
+            best = { total, copies: top };
         }
     });
 
-    const mixed = [...O].sort((a, b) => score(b, false) - score(a, false)).slice(0, 5);
-    const mixedTotal = sumOf(mixed, (opener) => score(opener, false));
+    const mixed = [...owned].sort((a, b) => scoreOf(b, false) - scoreOf(a, false)).slice(0, 5);
+    const mixedTotal = sumOf(mixed, (copy) => scoreOf(copy, false));
 
-    return mixedTotal > best.total ? mixed : best.cards;
+    return !best || mixedTotal > best.total ? mixed : best.copies;
 }
 
 function strong() {
-    const strongestEndings = [...E].sort((a, b) => score(b, false) - score(a, false)).slice(0, 5);
+    const save = getSave();
+    const strongestEndings = [...ownedOf(save, "e")]
+        .sort((a, b) => score(cardOf(b), false) - score(cardOf(a), false))
+        .slice(0, 5);
 
-    store.set("jc_deck", strongestOpeners().map((opener) => opener.id));
-    store.set("jc_endings", strongestEndings.map((ending) => ending.id));
+    save.deck = strongestOpeners(save).map((copy) => copy.serial);
+    save.endingDeck = strongestEndings.map((copy) => copy.serial);
+
+    writeSave(save);
     deckInit();
 }
 

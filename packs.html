@@ -10,12 +10,44 @@
 </head>
 
 <body>
-	<div class="wrapper">
+	<header>
 		<h1>◈ Packs ◈</h1>
-		<p>Coming soon.</p>
+		<p>Open your daily pack, buy packs with tokens, and move up a belt.</p>
+	</header>
+
+	<div class="wrapper">
+		<p id="packMsg" class="message"></p>
+		<p class="summary">Belt: <b id="beltName"></b> · Tokens: <b id="tokenCount">0</b> · Cards owned: <b
+				id="cardCount">0</b></p>
+
+		<h2>Daily pack</h2>
+		<p id="dailyText" class="summary"></p>
+		<div class="row">
+			<button id="dailyButton" class="button" onclick="openDaily()">🎁 Open daily pack</button>
+		</div>
+
+		<h2>Buy a pack (10 tokens)</h2>
+		<div class="row">
+			<button id="buyOpenerButton" class="button" onclick="buy('o')">Opener Pack</button>
+			<button id="buyEndingButton" class="button" onclick="buy('e')">Ending Pack</button>
+		</div>
+
+		<h2>Belt promotion</h2>
+		<p id="promotionText" class="summary"></p>
+		<div class="row">
+			<button id="promoteButton" class="button" onclick="promoteNow()" hidden>🥋 Get promoted</button>
+		</div>
+
+		<h2 id="revealTitle" hidden></h2>
+		<div id="reveal" class="grid"></div>
 	</div>
 
 	<a class="back-button" href="index.html">← Back</a>
+
+	<script src="scripts/data.js"></script>
+	<script src="scripts/common.js"></script>
+	<script src="scripts/save.js"></script>
+	<script src="scripts/packs.js"></script>
 </body>
 
 </html>

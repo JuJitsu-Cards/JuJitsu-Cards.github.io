@@ -3,26 +3,33 @@ let G = null;
 const PLAYER_NAMES = ["You", "Computer"];
 
 function playInit() {
-    if (deckIds().length < 5 || deckEndingIds().length < 5) {
-        store.set("jc_msg", "Pick your deck first: 5 openers and 5 endings, or press Random or Strongest.");
+    const save = getSave();
+
+    if (deckCopies(save, "deck").length < 5) {
+        store.set("jc_msg", "Pick your deck first: 5 openers (and your endings), or press Random or Strongest.");
         go("deck");
         return;
     }
+
     start();
 }
 
 function start() {
+    const save = getSave();
+
+    // Your cards, with their numbers and versions
     const playerDeck = {
-        o: deckIds().map((id) => OPENERS_BY_ID[id]),
-        e: deckEndingIds().map((id) => ENDINGS_BY_ID[id])
+        o: deckCopies(save, "deck").map(copyView),
+        e: deckCopies(save, "endingDeck").map(copyView)
     };
 
-    // The computer picks a random belt and 5 openers from it (so it gets Style x2 too),
-    // plus 5 random endings
-    const computerBelt = rnd(BELTS);
+    // The computer picks a random belt that you have unlocked and 5 openers from it
+    // (so it gets Style x2 too), plus up to 5 random endings from those belts
+    const allowedBelts = unlockedBelts(save);
+    const computerBelt = rnd(allowedBelts);
     const computerDeck = {
         o: shuf(O.filter((opener) => opener.belt === computerBelt)).slice(0, 5),
-        e: shuf(E).slice(0, 5)
+        e: shuf(E.filter((ending) => allowedBelts.includes(ending.belt))).slice(0, 5)
     };
 
     const startingHp = [deckHp(playerDeck.o), deckHp(computerDeck.o)];

@@ -55,20 +55,6 @@ const store = {
     }
 };
 
-// Decks are saved as card ids (for example "yellow-03" or "ending-02").
-// Older saves used a position number: those were all yellow cards, so they are converted.
-const oldIndexToId = (value) => {
-    return typeof value === "number" ? "yellow-" + String(value + 1).padStart(2, "0") : value;
-};
-
-const deckIds = () => {
-    return store.get("jc_deck", []).map(oldIndexToId).filter((id) => OPENERS_BY_ID[id]);
-};
-
-const deckEndingIds = () => {
-    return store.get("jc_endings", []).filter((id) => ENDINGS_BY_ID[id]);
-};
-
 function bad(opener, ending) {
     if (opener.en !== "N" && opener.en === ending.t) {
         return "Already ends with a " + TN[opener.en].toLowerCase();
@@ -105,14 +91,20 @@ function card(cardData, kind, options = {}) {
         : `Opener · ends: ${TN[cardData.en]} · leaves: ${cardData.po === "S" ? "Standing" : "Ground"}`;
 
     const note = options.note ? `<div class="tag">✗ ${options.note}</div>` : "";
+
+    // A copy you own has a number and a version (normal, holographic, foil, holofoil)
+    const versionClass = cardData.version && cardData.version !== "normal" ? ` version-${cardData.version}` : "";
+    const versionText = versionClass ? " · " + VERSION_LABEL[cardData.version] : "";
+    const serial = cardData.serial ? `<span class="serial">#${cardData.serial}${versionText}</span>` : "";
+    const badge = options.badge ? `<span class="badge">${options.badge}</span>` : "";
     const attr = options.attr ? ` ${options.attr}` : "";
     const beltClass = isEnding ? "" : ` belt-${cardData.belt}`;
-    const className = `card${isEnding ? " ending" : beltClass}${options.cls || ""}`;
+    const className = `card${isEnding ? " ending" : beltClass}${versionClass}${options.cls || ""}`;
 
     return `
         <${tagName} class="${className}"${attr}>
             <h3>${cardData.n}</h3>
-            <div class="art">${isEnding ? IC[cardData.t] : "🥋"}</div>
+            <div class="art">${isEnding ? IC[cardData.t] : "🥋"}${serial}${badge}</div>
             <div class="tag">${options.tagText || tag}</div>
             ${stat("EFF", cardData.e, 1)}
             ${stat("STY", cardData.s, 2)}

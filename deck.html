@@ -12,7 +12,7 @@
 <body>
 	<header>
 		<h1>◈ Deck ◈</h1>
-		<p>Pick 5 openers and 5 endings, or use the buttons. Use the belt tabs to look through the cards.</p>
+		<p>Pick 5 openers and 5 endings, or use the buttons. Use the belt tabs to look through them.</p>
 	</header>
 
 	<div class="wrapper">
@@ -33,6 +33,7 @@
 			<button class="button tab" data-belt="brown" onclick="showBelt('openers', 'brown')">Brown</button>
 			<button class="button tab" data-belt="black" onclick="showBelt('openers', 'black')">Black</button>
 		</div>
+		<p id="openerEmpty" class="summary" hidden>You don't own any openers of this belt yet.</p>
 		<div id="deckOpeners" class="grid"></div>
 
 		<h2>Endings (<span id="endingCount">0</span>/5 picked)</h2>
@@ -46,6 +47,7 @@
 			<button class="button tab" data-belt="brown" onclick="showBelt('endings', 'brown')">Brown</button>
 			<button class="button tab" data-belt="black" onclick="showBelt('endings', 'black')">Black</button>
 		</div>
+		<p id="endingEmpty" class="summary" hidden>You don't own any endings of this belt yet.</p>
 		<div id="deckEndings" class="grid"></div>
 	</div>
 
@@ -53,6 +55,7 @@
 
 	<script src="scripts/data.js"></script>
 	<script src="scripts/common.js"></script>
+	<script src="scripts/save.js"></script>
 	<script src="scripts/deck.js"></script>
 </body>
 

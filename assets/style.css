@@ -659,3 +659,96 @@ body.fight {
     margin: 4px 0 10px;
     font-size: 0.85rem
 }
+
+/* Numbered copies and card versions */
+.art {
+    position: relative
+}
+
+.serial {
+    position: absolute;
+    left: 6px;
+    bottom: 4px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.75em;
+    font-weight: 600;
+    color: #1e1e1e;
+    background: rgba(255, 255, 255, 0.65)
+}
+
+.badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.7em;
+    color: var(--background);
+    background: var(--accent)
+}
+
+.card.version-holographic::before,
+.card.version-foil::before,
+.card.version-holofoil::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    background-size: 250% 250%;
+    animation: shimmer 6s linear infinite
+}
+
+.card.version-holographic::before {
+    background-image: linear-gradient(115deg, transparent 15%, rgba(255, 60, 170, 0.35) 30%, rgba(60, 200, 255, 0.35) 45%, rgba(255, 240, 80, 0.3) 60%, transparent 75%)
+}
+
+.card.version-foil::before {
+    background-image: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.5) 45%, rgba(190, 200, 210, 0.3) 55%, transparent 65%)
+}
+
+.card.version-holofoil::before {
+    background-image: linear-gradient(115deg, transparent 15%, rgba(255, 60, 170, 0.4) 28%, rgba(60, 200, 255, 0.4) 40%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 240, 80, 0.35) 60%, transparent 75%)
+}
+
+@keyframes shimmer {
+    0% { background-position: 0% 50% }
+    100% { background-position: 100% 50% }
+}
+
+/* Pack opening: the cards appear one after another */
+.card.reveal {
+    animation: reveal 0.5s both
+}
+
+@keyframes reveal {
+    0% { opacity: 0; transform: translateY(20px) scale(0.9) }
+    100% { opacity: 1; transform: none }
+}
+
+/* Scrap page */
+.scrap-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: 10px 16px;
+    background: var(--background);
+    border-top: 1px solid var(--accent)
+}
+
+.scrap-bar .row {
+    justify-content: center
+}
+
+.confirm-box {
+    margin-bottom: 10px;
+    padding: 14px;
+    border: 2px solid var(--accent);
+    border-radius: 12px
+}
+
+.confirm-box .row {
+    justify-content: center
+}
