@@ -55,6 +55,89 @@ const store = {
     }
 };
 
+const applyBeltAccent = (belt) => {
+    document.documentElement.dataset.belt = belt;
+};
+
+const SORT_KEYS = {
+    name: (copy) => cardOf(copy).n,
+    id: (copy) => copy.serial,
+    e: (copy) => cardOf(copy).e,
+    s: (copy) => cardOf(copy).s,
+    i: (copy) => cardOf(copy).i,
+    score: (copy) => score(cardOf(copy)),
+    rarity: (copy) => Math.max(0, VERSIONS.indexOf(copy.version))
+};
+
+const getSort = () => {
+    const saved = store.get("jc_sort", { key: "name", dir: 1 });
+    return {
+        key: saved && saved.key in SORT_KEYS ? saved.key : "name",
+        dir: saved && saved.dir === -1 ? -1 : 1
+    };
+};
+
+const setSort = (key, dir) => {
+    store.set("jc_sort", {
+        key: key in SORT_KEYS ? key : "name",
+        dir: dir === -1 ? -1 : 1
+    });
+    syncSortControls();
+};
+
+const copySorter = () => {
+    const { key, dir } = getSort();
+    const value = SORT_KEYS[key];
+
+    return (a, b) => {
+        const ca = cardOf(a);
+        const cb = cardOf(b);
+        const belt = BELTS.indexOf(ca.belt) - BELTS.indexOf(cb.belt);
+        if (belt) return belt;
+
+        const va = value(a);
+        const vb = value(b);
+        const cmp = typeof va === "string"
+            ? va.localeCompare(vb, undefined, { sensitivity: "base", numeric: true })
+            : va - vb;
+
+        return cmp * dir || a.serial - b.serial;
+    };
+};
+
+const syncSortControls = () => {
+    const { key, dir } = getSort();
+
+    document.querySelectorAll("[data-sort-select]").forEach((el) => {
+        el.value = key;
+    });
+
+    document.querySelectorAll("[data-sort-dir]").forEach((el) => {
+        el.dataset.dir = dir === 1 ? "asc" : "desc";
+        el.setAttribute("aria-label", dir === 1 ? "Sort ascending" : "Sort descending");
+        el.title = dir === 1 ? "Low to high / A to Z" : "High to low / Z to A";
+    });
+};
+
+const initSortControls = (onChange) => {
+    syncSortControls();
+
+    document.querySelectorAll("[data-sort-select]").forEach((el) => {
+        el.addEventListener("change", () => {
+            setSort(el.value, getSort().dir);
+            onChange();
+        });
+    });
+
+    document.querySelectorAll("[data-sort-dir]").forEach((el) => {
+        el.addEventListener("click", () => {
+            const { key, dir } = getSort();
+            setSort(key, -dir);
+            onChange();
+        });
+    });
+};
+
 function bad(opener, ending) {
     if (opener.en !== "N" && opener.en === ending.t) {
         return "Already ends with a " + TN[opener.en].toLowerCase();
@@ -75,12 +158,11 @@ function card(cardData, kind, options = {}) {
     const isEnding = kind === "e";
     const tagName = options.tag || "div";
 
-    const stat = (label, value, scale) => {
-        const width = Math.min(100, Math.round(value * scale * 100));
+    const stat = (label, value) => {
         return `
-            <div class="stat">
+            <div class="stat" data-stat="${label}">
                 <span>${label}</span>
-                <i><b style="width:${width}%"></b></i>
+                <i><b style="--v:${value}"></b></i>
                 <em>${pc(value)}</em>
             </div>
         `;
@@ -106,9 +188,9 @@ function card(cardData, kind, options = {}) {
             <h3>${cardData.n}</h3>
             <div class="art">${isEnding ? IC[cardData.t] : "🥋"}${serial}${badge}</div>
             <div class="tag">${options.tagText || tag}</div>
-            ${stat("EFF", cardData.e, 1)}
-            ${stat("STY", cardData.s, 2)}
-            ${stat("IMP", cardData.i, isEnding ? 6 : 2.5)}
+            ${stat("EFF", cardData.e)}
+            ${stat("STY", cardData.s)}
+            ${stat("IMP", cardData.i)}
             ${note}
         </${tagName}>
     `;

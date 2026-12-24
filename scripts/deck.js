@@ -11,24 +11,14 @@ const sumOf = (items, getValue) => items.reduce((total, item) => total + getValu
 function ownedCopies(save, kind, belt) {
     return save.copies
         .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
-        .sort((a, b) => {
-            const list = kind === "o" ? O : E;
-            return list.indexOf(cardOf(a)) - list.indexOf(cardOf(b)) || a.serial - b.serial;
-        });
+        .sort(copySorter());
 }
 
 function pickedCard(save, copy, listName) {
     return save[listName].includes(copy.serial);
 }
 
-function deckInit() {
-    const scrollY = window.scrollY;
-    const save = getSave();
-
-    // Forget copies that are not yours any more
-    save.deck = deckCopies(save, "deck").map((copy) => copy.serial);
-    save.endingDeck = deckCopies(save, "endingDeck").map((copy) => copy.serial);
-
+function deckStatus(save) {
     const pickedOpeners = deckCopies(save, "deck");
     const pickedEndings = deckCopies(save, "endingDeck");
 
@@ -46,6 +36,30 @@ function deckInit() {
     // Names of the picked cards, so you can see them whichever tab is open
     $("openerSummary").textContent = pickedOpeners.map((copy) => cardOf(copy).n + " #" + copy.serial).join(" · ");
     $("endingSummary").textContent = pickedEndings.map((copy) => cardOf(copy).n + " #" + copy.serial).join(" · ");
+}
+
+function syncDeckSelection() {
+    const save = getSave();
+    deckStatus(save);
+
+    document.querySelectorAll("#deckOpeners .card").forEach((el) => {
+        el.classList.toggle("selected", save.deck.includes(Number(el.dataset.serial)));
+    });
+
+    document.querySelectorAll("#deckEndings .card").forEach((el) => {
+        el.classList.toggle("selected", save.endingDeck.includes(Number(el.dataset.serial)));
+    });
+}
+
+function deckInit() {
+    const scrollY = window.scrollY;
+    const save = getSave();
+
+    // Forget copies that are not yours any more
+    save.deck = deckCopies(save, "deck").map((copy) => copy.serial);
+    save.endingDeck = deckCopies(save, "endingDeck").map((copy) => copy.serial);
+
+    deckStatus(save);
 
     document.querySelectorAll("#openerTabs .tab").forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.belt === openerBelt);
@@ -65,7 +79,7 @@ function deckInit() {
         return card(copyView(copy), "o", {
             tag: "button",
             cls: pickedCard(save, copy, "deck") ? " selected" : "",
-            attr: `onclick="pick(${copy.serial})"`
+            attr: `onclick="pick(${copy.serial})" data-serial="${copy.serial}"`
         });
     }).join("");
 
@@ -73,7 +87,7 @@ function deckInit() {
         return card(copyView(copy), "e", {
             tag: "button",
             cls: pickedCard(save, copy, "endingDeck") ? " selected" : "",
-            attr: `onclick="pickEnding(${copy.serial})"`
+            attr: `onclick="pickEnding(${copy.serial})" data-serial="${copy.serial}"`
         });
     }).join("");
 
@@ -108,7 +122,7 @@ function togglePick(listName, serial, kindName) {
     }
 
     writeSave(save);
-    deckInit();
+    syncDeckSelection();
 }
 
 function pick(serial) {
@@ -170,5 +184,6 @@ function strong() {
 }
 
 if (!window.SPA) {
+    initSortControls(deckInit);
     deckInit();
 }

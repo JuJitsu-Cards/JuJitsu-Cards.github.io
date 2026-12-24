@@ -199,8 +199,7 @@ function currentStep() {
 // Position of a card in a fan: -2 ... +2 around the middle card
 function fanStyle(index, count) {
     const offset = index - (count - 1) / 2;
-    const drop = Math.round(offset * offset * 5);
-    return `style="--offset:${offset};--drop:${drop}px"`;
+    return `style="--offset:${offset}"`;
 }
 
 // Restarts the little "-24" animation next to a health bar

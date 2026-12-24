@@ -5,17 +5,35 @@ const selectedSerials = new Set();
 
 // The copies shown in the open tab
 function copiesInTab(save) {
-    if (scrapTab === "extras") {
-        return extraCopies(save).sort((a, b) => a.serial - b.serial);
-    }
+    const copies = scrapTab === "extras"
+        ? extraCopies(save)
+        : save.copies.filter((copy) => cardOf(copy).belt === scrapTab);
 
-    return save.copies
-        .filter((copy) => cardOf(copy).belt === scrapTab)
-        .sort((a, b) => a.serial - b.serial);
+    return copies.sort(copySorter());
 }
 
 function selectedCopies(save) {
     return save.copies.filter((copy) => selectedSerials.has(copy.serial));
+}
+
+function scrapStatus(save) {
+    const chosen = selectedCopies(save);
+    const tokens = chosen.reduce((total, copy) => total + scrapValue(copy), 0);
+
+    $("scrapSummary").textContent = chosen.length
+        ? `${chosen.length} selected: you would get ${tokens} tokens.`
+        : "Tap the cards you want to scrap.";
+    $("scrapButton").disabled = chosen.length === 0;
+    $("scrapDuplicatesButton").disabled = extraCopies(save).length === 0;
+    $("scrapConfirm").hidden = true;
+}
+
+function syncScrapSelection() {
+    scrapStatus(getSave());
+
+    document.querySelectorAll("#scrapCards .card").forEach((el) => {
+        el.classList.toggle("selected", selectedSerials.has(Number(el.dataset.serial)));
+    });
 }
 
 function scrapInit() {
@@ -49,18 +67,11 @@ function scrapInit() {
             tag: "button",
             cls: selectedSerials.has(copy.serial) ? " selected" : "",
             badge: inDeck.includes(copy.serial) ? "In deck" : "",
-            attr: `onclick="toggleScrap(${copy.serial})"`
+            attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
         });
     }).join("");
 
-    const chosen = selectedCopies(save);
-    const tokens = chosen.reduce((total, copy) => total + scrapValue(copy), 0);
-
-    $("scrapSummary").textContent = chosen.length
-        ? `${chosen.length} selected: you would get ${tokens} tokens.`
-        : "Tap the cards you want to scrap.";
-    $("scrapButton").disabled = chosen.length === 0;
-    $("scrapConfirm").hidden = true;
+    scrapStatus(save);
 }
 
 function showTab(tab) {
@@ -75,12 +86,27 @@ function toggleScrap(serial) {
         selectedSerials.add(serial);
     }
 
-    scrapInit();
+    syncScrapSelection();
 }
 
 function clearSelection() {
     selectedSerials.clear();
-    scrapInit();
+    syncScrapSelection();
+}
+
+function askScrapDuplicates() {
+    const duplicates = extraCopies(getSave());
+
+    if (!duplicates.length) {
+        store.set("jc_msg", "You have no duplicate cards to scrap.");
+        scrapInit();
+        return;
+    }
+
+    selectedSerials.clear();
+    duplicates.forEach((copy) => selectedSerials.add(copy.serial));
+    syncScrapSelection();
+    askScrap();
 }
 
 // Asks "are you sure?" first, because a scrapped card and its number are gone for good
@@ -130,5 +156,6 @@ function confirmScrap() {
 }
 
 if (!window.SPA) {
+    initSortControls(scrapInit);
     scrapInit();
 }

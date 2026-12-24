@@ -24,7 +24,7 @@ function newSave() {
         lastDailyPack: "",
         deck: [],           // serial numbers of the 5 openers in your deck
         endingDeck: [],     // serial numbers of the endings in your deck
-        welcome: []         // the starter cards, shown once on the Packs page
+        starterReady: true  // the 12-card starter pack is waiting to be opened
     };
 }
 
@@ -33,15 +33,16 @@ function getSave() {
 
     if (!save) {
         save = newSave();
-        giveStarterCards(save);
         writeSave(save);
     }
 
+    applyBeltAccent(save.belt);
     return save;
 }
 
 function writeSave(save) {
     store.set(SAVE_KEY, save);
+    applyBeltAccent(save.belt);
 }
 
 // ---------- Looking at copies ----------
@@ -107,14 +108,18 @@ function dailyKinds() {
     return shuf(kinds);
 }
 
-// The 2 starter packs: 12 different yellow cards, so you can build a deck right away.
-// Pack 1 = 6 openers, pack 2 = 1 opener + all 5 yellow endings
-function giveStarterCards(save) {
+// The starter pack: 12 different yellow cards, so you can build a deck right away.
+function openStarterPack(save) {
+    if (!save.starterReady) {
+        return [];
+    }
+
+    save.starterReady = false;
     const yellowOpeners = shuf(O.filter((card) => card.belt === "yellow"));
     const yellowEndings = E.filter((card) => card.belt === "yellow");
     const starterCards = [...yellowOpeners.slice(0, 7), ...yellowEndings];
 
-    save.welcome = starterCards.map((card) => addCopy(save, card, rollVersion()).serial);
+    return starterCards.map((card) => addCopy(save, card, rollVersion()));
 }
 
 // ---------- Daily pack ----------
@@ -239,3 +244,5 @@ function bestCopyPerCard(copies) {
 
     return Object.values(best);
 }
+
+getSave();

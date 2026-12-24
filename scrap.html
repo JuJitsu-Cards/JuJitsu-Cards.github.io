@@ -19,6 +19,20 @@
 		<p id="scrapMsg" class="message"></p>
 		<p class="summary">Tokens: <b id="scrapTokens">0</b> · Normal = 1 token, Holo = 2, Foil = 3, Holofoil = 4</p>
 
+		<div class="row sort-control">
+			<label for="scrapSort">Sort inside belts</label>
+			<select id="scrapSort" class="button" data-sort-select>
+				<option value="name">Name</option>
+				<option value="id">ID (#)</option>
+				<option value="e">Effectiveness</option>
+				<option value="s">Style</option>
+				<option value="i">Impact</option>
+				<option value="score">Strongest</option>
+				<option value="rarity">Rarity</option>
+			</select>
+			<button type="button" class="button" data-sort-dir></button>
+		</div>
+
 		<div id="scrapTabs" class="row">
 			<button class="button tab" data-tab="extras" onclick="showTab('extras')">Extra copies</button>
 			<button class="button tab" data-tab="yellow" onclick="showTab('yellow')">Yellow</button>
@@ -44,6 +58,8 @@
 		<p id="scrapSummary" class="summary"></p>
 		<div class="row">
 			<button id="scrapButton" class="button" onclick="askScrap()" disabled>Scrap selected</button>
+			<button id="scrapDuplicatesButton" class="button" onclick="askScrapDuplicates()" disabled>♻️ Scrap all
+				duplicates</button>
 			<button class="button" onclick="clearSelection()">Clear selection</button>
 		</div>
 	</div>

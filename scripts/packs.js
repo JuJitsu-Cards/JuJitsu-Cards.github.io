@@ -5,11 +5,8 @@ function showReveal(title, copies) {
     $("revealTitle").textContent = title;
     $("revealTitle").hidden = false;
 
-    $("reveal").innerHTML = copies.map((copy, index) => {
-        return card(copyView(copy), kindOf(copy), {
-            cls: " reveal",
-            attr: `style="animation-delay:${index * 0.15}s"`
-        });
+    $("reveal").innerHTML = copies.map((copy) => {
+        return card(copyView(copy), kindOf(copy), { cls: " reveal" });
     }).join("");
 }
 
@@ -54,12 +51,19 @@ function packsInit() {
         $("promoteButton").textContent = "🥋 Get promoted to " + beltName(progress.next) + " belt";
     }
 
-    // The starter cards are shown once, the first time you come here
-    if (save.welcome.length) {
-        const starter = save.welcome.map((serial) => copyBySerial(save, serial)).filter(Boolean);
-        save.welcome = [];
-        writeSave(save);
-        showReveal("Welcome! Your 2 starter packs", starter);
+    // The starter pack is shown until it is opened
+    $("starterSection").hidden = !save.starterReady;
+}
+
+function openStarter() {
+    const save = getSave();
+    const copies = openStarterPack(save);
+
+    writeSave(save);
+    packsInit();
+
+    if (copies.length) {
+        showReveal("Your starter pack", copies);
     }
 }
 

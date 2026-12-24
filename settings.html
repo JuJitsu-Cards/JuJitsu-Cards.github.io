@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Jujitsu Cards | Settings</title>
+	<link rel="icon" type="image/png" href="assets/logos/logo.png">
+	<link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+	<header>
+		<h1>◈ Settings ◈</h1>
+		<p>Testing tools for your save. Changes are saved in this browser.</p>
+	</header>
+
+	<div class="wrapper">
+		<p id="settingsMsg" class="message"></p>
+		<p class="summary">Belt: <b id="settingBeltName"></b> · Tokens: <b id="settingTokens"></b> · Cards owned: <b
+				id="settingCards"></b></p>
+
+		<h2>Tokens</h2>
+		<div class="row">
+			<button class="button" onclick="addTokens(10)">+10 tokens</button>
+		</div>
+
+		<h2>Cards</h2>
+		<div class="row">
+			<button class="button" onclick="giveHolofoil()">✨ Give a Holofoil card</button>
+			<button class="button" onclick="giveHolofoilPack()">🎁 Give Holofoil pack (6 cards)</button>
+			<button class="button" onclick="giveAllCards()">🃏 Give all cards</button>
+		</div>
+
+		<h2>Belt</h2>
+		<div class="row">
+			<select id="settingsBelt" class="button" aria-label="Choose belt">
+				<option value="yellow">Yellow</option>
+				<option value="orange">Orange</option>
+				<option value="green">Green</option>
+				<option value="blue">Blue</option>
+				<option value="purple">Purple</option>
+				<option value="brown">Brown</option>
+				<option value="black">Black</option>
+			</select>
+			<button class="button" onclick="setBelt()">Set belt</button>
+		</div>
+
+		<h2>Reset</h2>
+		<details id="resetConfirm" class="reset-confirm">
+			<summary class="button">🗑️ Reset save</summary>
+			<div class="confirm-box">
+				<p>This deletes your whole save: cards, numbers, tokens, belt and deck. Are you sure?</p>
+				<div class="row">
+					<button class="button" onclick="resetSave()">Yes, reset everything</button>
+					<button class="button" onclick="cancelReset()">Cancel</button>
+				</div>
+			</div>
+		</details>
+
+		<h2 id="revealTitle" hidden></h2>
+		<div id="settingsReveal" class="grid"></div>
+	</div>
+
+	<a class="back-button" href="index.html">← Back</a>
+
+	<script src="scripts/data.js"></script>
+	<script src="scripts/common.js"></script>
+	<script src="scripts/save.js"></script>
+	<script src="scripts/settings.js"></script>
+</body>
+
+</html>

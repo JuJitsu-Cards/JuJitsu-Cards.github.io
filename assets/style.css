@@ -13,9 +13,17 @@
     --text-color: #f3f3f3;
     --second-text-color: #b3b3b3;
     --card: #1e1e1e;
-    --accent: #f0c020;
+    --accent: #e8c500;
+    --accent-rgb: 232, 197, 0;
     --good: #66bb6a;
 }
+
+:root[data-belt="orange"] { --accent: #f08a24; --accent-rgb: 240, 138, 36 }
+:root[data-belt="green"] { --accent: #3aa655; --accent-rgb: 58, 166, 85 }
+:root[data-belt="blue"] { --accent: #3b82f6; --accent-rgb: 59, 130, 246 }
+:root[data-belt="purple"] { --accent: #9b5de5; --accent-rgb: 155, 93, 229 }
+:root[data-belt="brown"] { --accent: #8b5a2b; --accent-rgb: 139, 90, 43 }
+:root[data-belt="black"] { --accent: #e5e5e5; --accent-rgb: 229, 229, 229 }
 
 * {
   box-sizing: border-box;
@@ -85,7 +93,7 @@ header {
 }
 
 .button, .main-button, .back-button {
-    padding: 10px 16px;
+    padding: 8px;
     border-radius: 10px;
     border: 1px solid var(--accent);
     background: var(--card);
@@ -108,11 +116,33 @@ header {
     position: fixed;
     bottom: 20px;
     right: 20px;
+    z-index: 100;
 }
 
 .button[disabled] {
     opacity: 0.45;
     cursor: not-allowed
+}
+
+.sort-control {
+    align-items: center
+}
+
+.sort-control label {
+    font-size: 0.85rem
+}
+
+[data-sort-dir]::before {
+    content: "↑ Ascending"
+}
+
+[data-sort-dir][data-dir="desc"]::before {
+    content: "↓ Descending"
+}
+
+select.button {
+    cursor: pointer;
+    text-align: center
 }
 
 .message:empty {
@@ -145,7 +175,7 @@ header {
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
-    gap: 12px
+    gap: 24px
 }
 
 .card {
@@ -161,6 +191,7 @@ header {
     background: var(--card);
     color: var(--text-color);
     text-align: left;
+    overflow: hidden;
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25)
 }
 
@@ -265,389 +296,11 @@ button.card:hover:not([disabled]) {
     background: var(--accent)
 }
 
+.stat[data-stat="EFF"] b { width: min(100%, calc(var(--v) * 100%)) }
+.stat[data-stat="STY"] b { width: min(100%, calc(var(--v) * 200%)) }
+.stat[data-stat="IMP"] b { width: min(100%, calc(var(--v) * 250%)) }
+.card.ending .stat[data-stat="IMP"] b { width: min(100%, calc(var(--v) * 600%)) }
 
-/* Fight screen */
-
-body.fight {
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-    text-align: left;
-    background: radial-gradient(circle at 50% 40%, #3b3b3b 0%, var(--background) 70%)
-}
-
-/* Faint triangles in the background */
-.triangles {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0
-}
-
-.triangles i {
-    position: absolute;
-    background: rgba(240, 192, 32, 0.07);
-    clip-path: polygon(50% 0, 0 100%, 100% 100%)
-}
-
-.triangles i:nth-child(1) { left: 6%; top: 34%; width: 170px; height: 150px }
-.triangles i:nth-child(2) { left: 22%; top: 58%; width: 110px; height: 96px }
-.triangles i:nth-child(3) { left: 44%; top: 26%; width: 90px; height: 78px }
-.triangles i:nth-child(4) { left: 64%; top: 52%; width: 200px; height: 174px }
-.triangles i:nth-child(5) { left: 80%; top: 30%; width: 120px; height: 104px }
-.triangles i:nth-child(6) { left: 90%; top: 62%; width: 80px; height: 70px }
-
-/* The second six are only an outline (a thin triangle line) */
-.triangles i.outline {
-    background: rgba(240, 192, 32, 0.28);
-    clip-path: polygon(evenodd,
-        50% 0, 0 100%, 100% 100%, 50% 0,
-        50% 6px, 5px calc(100% - 3px), calc(100% - 5px) calc(100% - 3px), 50% 6px)
-}
-
-.triangles i:nth-child(7) { left: 3%; top: 62%; width: 130px; height: 113px }
-.triangles i:nth-child(8) { left: 34%; top: 44%; width: 150px; height: 130px }
-.triangles i:nth-child(9) { left: 52%; top: 66%; width: 100px; height: 87px }
-.triangles i:nth-child(10) { left: 72%; top: 20%; width: 110px; height: 95px }
-.triangles i:nth-child(11) { left: 86%; top: 46%; width: 180px; height: 156px }
-.triangles i:nth-child(12) { left: 28%; top: 8%; width: 70px; height: 61px }
-
-/* Top left: menu button */
-.game-menu {
-    position: fixed;
-    top: 16px;
-    left: 16px;
-    z-index: 20
-}
-
-.game-menu summary {
-    list-style: none;
-    cursor: pointer;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    font-size: 1.6rem;
-    border-radius: 10px;
-    color: var(--text-color);
-    background: rgba(0, 0, 0, 0.4)
-}
-
-.game-menu summary::-webkit-details-marker {
-    display: none
-}
-
-.game-menu nav {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px
-}
-
-/* Top left: what is happening now */
-.phase-panel {
-    position: fixed;
-    top: 76px;
-    left: 0;
-    z-index: 5;
-    width: min(440px, 90vw);
-    padding: 14px 28px;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))
-}
-
-.phase-panel h1 {
-    font-size: 2rem
-}
-
-/* Hands: the cards are fanned out and overlap */
-.hand {
-    --card-width: clamp(110px, 13vw, 170px);
-    position: fixed;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    pointer-events: none;
-    z-index: 3
-}
-
-.hand > * {
-    pointer-events: auto;
-    flex: none;
-    width: var(--card-width);
-    margin: 0 calc(var(--card-width) * -0.12);
-    transition: transform 0.2s
-}
-
-.player-hand {
-    bottom: clamp(0px, 4vh, 40px)
-}
-
-.opponent-hand {
-    top: clamp(0px, 4vh, 40px);
-    align-items: flex-start
-}
-
-.hand .card,
-.table-cards .card {
-    font-size: calc(var(--card-width) / 15.5)
-}
-
-.player-hand .card {
-    transform-origin: 50% 120%;
-    transform: translateY(calc(30% + var(--drop, 0px))) rotate(calc(var(--offset, 0) * 6deg))
-}
-
-.player-hand.raised .card {
-    transform: translateY(calc(6% + var(--drop, 0px))) rotate(calc(var(--offset, 0) * 6deg))
-}
-
-.player-hand button.card:hover:not([disabled]) {
-    z-index: 10;
-    transform: translateY(-6%) rotate(0deg) scale(1.1)
-}
-
-/* The opponent's face-down cards */
-.card-back {
-    aspect-ratio: 5/7;
-    display: grid;
-    place-items: center;
-    border: 4px solid #3b3b40;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #34343a, #1b1b1f);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
-    transform-origin: 50% -20%;
-    transform: translateY(calc(-25% - var(--drop, 0px))) rotate(calc(var(--offset, 0) * -5deg))
-}
-
-.card-back-logo {
-    width: 58%;
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    border: 2px solid rgba(255, 255, 255, 0.75);
-    border-radius: 50%
-}
-
-.card-back-logo img {
-    width: 70%;
-    filter: invert(1);
-    opacity: 0.9;
-    scale: -1;
-}
-
-/* The two players: health bar, name, avatar */
-.player-panel {
-    position: fixed;
-    z-index: 6;
-    display: grid;
-    align-items: center;
-    column-gap: 14px;
-    width: min(520px, 92vw)
-}
-
-.opponent-panel {
-    top: 18px;
-    right: 20px;
-    grid-template-columns: 1fr auto;
-    text-align: right
-}
-
-.your-panel {
-    bottom: 18px;
-    left: 20px;
-    grid-template-columns: auto 1fr;
-    text-align: left
-}
-
-.opponent-panel .avatar { grid-column: 2; grid-row: 1 / span 4 }
-.opponent-panel > :not(.avatar):not(.damage-pop) { grid-column: 1 }
-.your-panel .avatar { grid-column: 1; grid-row: 1 / span 4 }
-.your-panel > :not(.avatar):not(.damage-pop) { grid-column: 2 }
-
-.avatar {
-    width: 88px;
-    height: 88px;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    border: 3px solid var(--text-color);
-    border-radius: 50%;
-    font-size: 1.2rem;
-    color: var(--background);
-    background: var(--accent)
-}
-
-.avatar img {
-    width: 80%
-}
-
-.opponent-avatar {
-    background: var(--second-text-color)
-}
-
-.player-name {
-    font-size: 1.8rem
-}
-
-.bonus-label {
-    min-height: 1.2em;
-    font-size: 0.85rem;
-    color: var(--text-color)
-}
-
-.player-info {
-    font-size: 0.8rem
-}
-
-.health-bar {
-    position: relative;
-    height: 26px;
-    margin: 4px 0;
-    border-radius: 6px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.14)
-}
-
-.health-bar i {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 100%;
-    background: linear-gradient(90deg, var(--accent), #ff7a59);
-    transition: width 0.5s
-}
-
-.health-bar span {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    padding-right: 10px;
-    color: var(--text-color);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7)
-}
-
-.damage-pop {
-    position: absolute;
-    top: 30px;
-    left: 50%;
-    font-size: 1.8rem;
-    color: #ff6b6b;
-    opacity: 0;
-    pointer-events: none
-}
-
-.damage-pop.show {
-    animation: damage-pop 1.2s ease-out
-}
-
-@keyframes damage-pop {
-    0% { opacity: 1; transform: translateY(0) }
-    100% { opacity: 0; transform: translateY(-40px) }
-}
-
-/* Middle: the cards that were just played */
-.play-table {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    z-index: 4;
-    transform: translate(-50%, -52%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    max-width: 90vw;
-    text-align: center
-}
-
-.play-table p {
-    font-size: 1.1rem;
-    color: var(--text-color)
-}
-
-.table-cards {
-    --card-width: 150px;
-    display: flex;
-    justify-content: center;
-    gap: 12px
-}
-
-.table-cards .card {
-    width: var(--card-width)
-}
-
-.ending-slot {
-    width: 150px;
-    aspect-ratio: 5/7;
-    display: grid;
-    place-items: center;
-    border: 3px dashed var(--second-text-color);
-    border-radius: 12px;
-    color: var(--second-text-color)
-}
-
-@media (max-height: 800px) {
-    .table-cards {
-        --card-width: 105px
-    }
-
-    .ending-slot {
-        width: 105px
-    }
-}
-
-/* Bottom right: the battle log */
-.chat-box {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    z-index: 7;
-    width: min(340px, 40vw);
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.45)
-}
-
-.chat-box h3 {
-    margin-bottom: 6px;
-    font-size: 0.8rem
-}
-
-.log {
-    height: 150px;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 0.85rem;
-    color: var(--text-color)
-}
-
-/* Fight over */
-.result-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: grid;
-    place-items: center;
-    background: rgba(0, 0, 0, 0.6)
-}
-
-.result-box {
-    padding: 30px 40px;
-    border: 2px solid var(--accent);
-    border-radius: 14px;
-    text-align: center;
-    background: var(--card)
-}
-
-.result-box .row {
-    justify-content: center;
-    margin-top: 20px
-}
 
 /* Deck page: belt tabs and the names of the picked cards */
 .tab.active {
@@ -695,33 +348,45 @@ body.fight {
     position: absolute;
     inset: 0;
     z-index: 2;
-    border-radius: inherit;
     pointer-events: none;
-    background-size: 250% 250%;
+    background-size: calc(100% + 381px) calc(100% + 178px);
+    background-repeat: no-repeat;
     animation: shimmer 6s linear infinite
 }
 
 .card.version-holographic::before {
-    background-image: linear-gradient(115deg, transparent 15%, rgba(255, 60, 170, 0.35) 30%, rgba(60, 200, 255, 0.35) 45%, rgba(255, 240, 80, 0.3) 60%, transparent 75%)
+    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 120px, rgba(255, 60, 170, 0.35) 180px, rgba(60, 200, 255, 0.35) 225px, rgba(255, 240, 80, 0.3) 270px, transparent 330px, transparent 420px)
 }
 
 .card.version-foil::before {
-    background-image: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.5) 45%, rgba(190, 200, 210, 0.3) 55%, transparent 65%)
+    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 150px, rgba(255, 255, 255, 0.5) 205px, rgba(190, 200, 210, 0.3) 240px, transparent 295px, transparent 420px)
 }
 
 .card.version-holofoil::before {
-    background-image: linear-gradient(115deg, transparent 15%, rgba(255, 60, 170, 0.4) 28%, rgba(60, 200, 255, 0.4) 40%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 240, 80, 0.35) 60%, transparent 75%)
+    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 120px, rgba(255, 60, 170, 0.4) 175px, rgba(60, 200, 255, 0.4) 215px, rgba(255, 255, 255, 0.65) 245px, rgba(255, 240, 80, 0.35) 275px, transparent 330px, transparent 420px)
 }
 
 @keyframes shimmer {
-    0% { background-position: 0% 50% }
-    100% { background-position: 100% 50% }
+    0% { background-position: 0 0 }
+    100% { background-position: -380.65px -177.5px }
 }
 
 /* Pack opening: the cards appear one after another */
 .card.reveal {
     animation: reveal 0.5s both
 }
+
+.card.reveal:nth-child(2) { animation-delay: 0.15s }
+.card.reveal:nth-child(3) { animation-delay: 0.3s }
+.card.reveal:nth-child(4) { animation-delay: 0.45s }
+.card.reveal:nth-child(5) { animation-delay: 0.6s }
+.card.reveal:nth-child(6) { animation-delay: 0.75s }
+.card.reveal:nth-child(7) { animation-delay: 0.9s }
+.card.reveal:nth-child(8) { animation-delay: 1.05s }
+.card.reveal:nth-child(9) { animation-delay: 1.2s }
+.card.reveal:nth-child(10) { animation-delay: 1.35s }
+.card.reveal:nth-child(11) { animation-delay: 1.5s }
+.card.reveal:nth-child(12) { animation-delay: 1.65s }
 
 @keyframes reveal {
     0% { opacity: 0; transform: translateY(20px) scale(0.9) }
@@ -751,4 +416,21 @@ body.fight {
 
 .confirm-box .row {
     justify-content: center
+}
+
+.reset-confirm > summary {
+    cursor: pointer;
+    list-style: none
+}
+
+.reset-confirm > summary::-webkit-details-marker {
+    display: none
+}
+
+.reset-confirm > summary::marker {
+    content: ""
+}
+
+.reset-confirm .confirm-box {
+    margin: 10px 0 0
 }
