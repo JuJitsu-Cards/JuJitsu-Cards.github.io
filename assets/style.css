@@ -130,6 +130,10 @@ header {
     font-size: 0.85rem
 }
 
+.belt-sidebar .button.dim {
+    opacity: 0.35
+}
+
 .belt-section {
     scroll-margin-top: 16px;
     margin-bottom: 22px
@@ -205,6 +209,28 @@ select.button:focus-visible {
     cursor: not-allowed;
     box-shadow: none;
     transform: none
+}
+
+.search-control {
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0
+}
+
+.search-control label {
+    font-size: 0.85rem
+}
+
+input.button {
+    flex: 1;
+    min-width: 180px;
+    cursor: text;
+    text-align: left;
+    color: var(--text-color)
+}
+
+input.button::placeholder {
+    color: var(--second-text-color)
 }
 
 .sort-control {
@@ -413,6 +439,16 @@ button.card:hover:not([disabled]) {
     position: relative
 }
 
+.art-image {
+    position: absolute;
+    inset: 4px;
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    object-fit: contain;
+    pointer-events: none;
+    opacity: 0.9
+}
+
 .serial {
     position: absolute;
     left: 6px;
@@ -444,26 +480,26 @@ button.card:hover:not([disabled]) {
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background-size: calc(100% + 381px) calc(100% + 178px);
+    background-size: calc(100% + 571px) calc(100% + 266px);
     background-repeat: no-repeat;
-    animation: shimmer 6s linear infinite
+    animation: shimmer 9s linear infinite
 }
 
 .card.version-holographic::before {
-    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 120px, rgba(255, 60, 170, 0.35) 180px, rgba(60, 200, 255, 0.35) 225px, rgba(255, 240, 80, 0.3) 270px, transparent 330px, transparent 420px)
+    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 180px, rgba(255, 60, 170, 0.35) 270px, rgba(60, 200, 255, 0.35) 338px, rgba(255, 240, 80, 0.3) 405px, transparent 495px, transparent 630px)
 }
 
 .card.version-foil::before {
-    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 150px, rgba(255, 255, 255, 0.5) 205px, rgba(190, 200, 210, 0.3) 240px, transparent 295px, transparent 420px)
+    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 225px, rgba(255, 255, 255, 0.5) 308px, rgba(190, 200, 210, 0.3) 360px, transparent 443px, transparent 630px)
 }
 
 .card.version-holofoil::before {
-    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 120px, rgba(255, 60, 170, 0.4) 175px, rgba(60, 200, 255, 0.4) 215px, rgba(255, 255, 255, 0.65) 245px, rgba(255, 240, 80, 0.35) 275px, transparent 330px, transparent 420px)
+    background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 180px, rgba(255, 60, 170, 0.4) 263px, rgba(60, 200, 255, 0.4) 323px, rgba(255, 255, 255, 0.65) 368px, rgba(255, 240, 80, 0.35) 413px, transparent 495px, transparent 630px)
 }
 
 @keyframes shimmer {
     0% { background-position: 0 0 }
-    100% { background-position: -380.65px -177.5px }
+    100% { background-position: -571px -266px }
 }
 
 /* Pack opening: the cards appear one after another */

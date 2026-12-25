@@ -6,13 +6,27 @@ function beltLabel(belt) {
     return typeof beltName === "function" ? beltName(belt) : belt;
 }
 
-function beltSection(id, title, content, empty) {
-    return `
-        <section id="${id}" class="belt-section">
-            <h3>${title}</h3>
-            ${content ? `<div class="grid">${content}</div>` : `<p class="summary">${empty}</p>`}
-        </section>
-    `;
+function scrapCardHtml(copy) {
+    return card(copyView(copy), kindOf(copy), {
+        tag: "button",
+        attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
+    });
+}
+
+function syncCardBadge(node, inDeck) {
+    const art = node.querySelector(".art");
+    let badge = art.querySelector(".badge");
+
+    if (inDeck) {
+        if (!badge) {
+            badge = document.createElement("span");
+            badge.className = "badge";
+            art.appendChild(badge);
+        }
+        badge.textContent = "In deck";
+    } else if (badge) {
+        badge.remove();
+    }
 }
 
 function selectedCopies(save) {
@@ -54,41 +68,34 @@ function scrapInit() {
     $("scrapTokens").textContent = save.tokens;
 
     const inDeck = [...save.deck, ...save.endingDeck];
-    const extras = extraCopies(save).sort(copySorter());
-    const sections = [
-        beltSection(
-            "scrap-extras",
-            "Extra copies",
-            extras.map((copy) => card(copyView(copy), kindOf(copy), {
-                tag: "button",
-                cls: selectedSerials.has(copy.serial) ? " selected" : "",
-                badge: inDeck.includes(copy.serial) ? "In deck" : "",
-                attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
-            })).join(""),
-            "You have no extra copies. Extra copies are the cards you own more than once, except the best one."
-        )
+    const specs = [
+        {
+            id: "scrap-extras",
+            title: "Extra copies",
+            empty: "You have no extra copies. Extra copies are the cards you own more than once, except the best one.",
+            copies: extraCopies(save).sort(copySorter())
+        },
+        ...BELTS.map((belt) => ({
+            id: `scrap-${belt}`,
+            title: beltLabel(belt),
+            empty: "You don't own any cards of this belt yet.",
+            copies: save.copies
+                .filter((copy) => cardOf(copy).belt === belt)
+                .sort(copySorter())
+        }))
     ];
 
-    BELTS.forEach((belt) => {
-        const copies = save.copies
-            .filter((copy) => cardOf(copy).belt === belt)
-            .sort(copySorter());
-
-        sections.push(beltSection(
-            `scrap-${belt}`,
-            beltLabel(belt),
-            copies.map((copy) => card(copyView(copy), kindOf(copy), {
-                tag: "button",
-                cls: selectedSerials.has(copy.serial) ? " selected" : "",
-                badge: inDeck.includes(copy.serial) ? "In deck" : "",
-                attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
-            })).join(""),
-            "You don't own any cards of this belt yet."
-        ));
-    });
-
-    $("scrapCards").innerHTML = sections.join("");
+    renderSections(
+        $("scrapCards"),
+        specs,
+        scrapCardHtml,
+        (node, copy) => {
+            node.classList.toggle("selected", selectedSerials.has(copy.serial));
+            syncCardBadge(node, inDeck.includes(copy.serial));
+        }
+    );
     scrapStatus(save);
+    refreshScrapSearch();
 }
 
 function toggleScrap(serial) {
@@ -119,6 +126,17 @@ function askScrapDuplicates() {
     duplicates.forEach((copy) => selectedSerials.add(copy.serial));
     syncScrapSelection();
     askScrap();
+}
+
+let scrapQuery = "";
+
+const refreshScrapSearch = () => applyCardSearch("scrapCards", scrapQuery);
+
+function initScrapSearch() {
+    $("scrapSearch").addEventListener("input", (event) => {
+        scrapQuery = event.target.value;
+        refreshScrapSearch();
+    });
 }
 
 // Asks "are you sure?" first, because a scrapped card and its number are gone for good
@@ -169,5 +187,6 @@ function confirmScrap() {
 
 if (!window.SPA) {
     initSortControls(scrapInit);
+    initScrapSearch();
     scrapInit();
 }

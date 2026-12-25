@@ -7,30 +7,22 @@ function beltLabel(belt) {
     return typeof beltName === "function" ? beltName(belt) : belt;
 }
 
-function beltSection(belt, kind, content, empty, idPrefix) {
-    return `
-        <section id="${idPrefix}-${belt}" class="belt-section">
-            <h3>${beltLabel(belt)}</h3>
-            ${content ? `<div class="grid">${content}</div>` : `<p class="summary">${empty}</p>`}
-        </section>
-    `;
+function deckSections(save, kind, listName, pickFn, idPrefix) {
+    return BELTS.map((belt) => ({
+        id: `${idPrefix}-${belt}`,
+        title: beltLabel(belt),
+        empty: `You don't own any ${kind === "o" ? "openers" : "endings"} of this belt yet.`,
+        copies: save.copies
+            .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
+            .sort(copySorter())
+    }));
 }
 
-function renderDeckSections(save, kind, listName, pickFn, idPrefix) {
-    return BELTS.map((belt) => {
-        const copies = save.copies
-            .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
-            .sort(copySorter());
-        const content = copies.map((copy) => {
-            return card(copyView(copy), kind, {
-                tag: "button",
-                cls: pickedCard(save, copy, listName) ? " selected" : "",
-                attr: `onclick="${pickFn}(${copy.serial})" data-serial="${copy.serial}"`
-            });
-        }).join("");
-
-        return beltSection(belt, kind, content, `You don't own any ${kind === "o" ? "openers" : "endings"} of this belt yet.`, idPrefix);
-    }).join("");
+function deckCardHtml(copy, kind, pickFn) {
+    return card(copyView(copy), kind, {
+        tag: "button",
+        attr: `onclick="${pickFn}(${copy.serial})" data-serial="${copy.serial}"`
+    });
 }
 
 function pickedCard(save, copy, listName) {
@@ -80,9 +72,20 @@ function deckInit() {
 
     deckStatus(save);
 
-    $("deckOpeners").innerHTML = renderDeckSections(save, "o", "deck", "pick", "openers");
-    $("deckEndings").innerHTML = renderDeckSections(save, "e", "endingDeck", "pickEnding", "endings");
+    renderSections(
+        $("deckOpeners"),
+        deckSections(save, "o", "deck", "pick", "openers"),
+        (copy) => deckCardHtml(copy, "o", "pick"),
+        (node, copy) => node.classList.toggle("selected", pickedCard(save, copy, "deck"))
+    );
+    renderSections(
+        $("deckEndings"),
+        deckSections(save, "e", "endingDeck", "pickEnding", "endings"),
+        (copy) => deckCardHtml(copy, "e", "pickEnding"),
+        (node, copy) => node.classList.toggle("selected", pickedCard(save, copy, "endingDeck"))
+    );
 
+    refreshDeckSearch();
     window.scrollTo(0, scrollY);
 }
 
@@ -117,20 +120,30 @@ function pickEnding(serial) {
 
 const ownedOf = (save, kind) => bestCopyPerCard(save.copies.filter((copy) => kindOf(copy) === kind));
 
-function rand() {
-    const save = getSave();
+let deckQuery = "";
 
-    save.deck = shuf(ownedOf(save, "o")).slice(0, 5).map((copy) => copy.serial);
-    save.endingDeck = shuf(ownedOf(save, "e")).slice(0, 5).map((copy) => copy.serial);
+const refreshDeckSearch = () => applyCardSearch(["deckOpeners", "deckEndings"], deckQuery);
 
-    writeSave(save);
-    deckInit();
+function initDeckSearch() {
+    $("deckSearch").addEventListener("input", (event) => {
+        deckQuery = event.target.value;
+        refreshDeckSearch();
+    });
 }
 
-// The best 5 openers you own: either the best 5 of one belt (they get Style x2),
-// or the best 5 of all your cards (no bonus), whichever deals more damage
-function strongestOpeners(save) {
-    const owned = ownedOf(save, "o");
+function clearDeck() {
+    const save = getSave();
+
+    save.deck = [];
+    save.endingDeck = [];
+
+    writeSave(save);
+    syncDeckSelection();
+}
+
+// The best 5 openers from a pool: either the best 5 of one belt (they get Style x2),
+// or the best 5 of all cards in the pool (no bonus), whichever deals more damage
+function strongestOpeners(owned) {
     const scoreOf = (copy, withBonus) => score(cardOf(copy), withBonus);
     let best = null;
 
@@ -154,12 +167,24 @@ function strongestOpeners(save) {
 
 function strong() {
     const save = getSave();
-    const strongestEndings = [...ownedOf(save, "e")]
-        .sort((a, b) => score(cardOf(b), false) - score(cardOf(a), false))
-        .slice(0, 5);
+    const visibleOpeners = ownedOf(save, "o").filter((copy) => matchesCardQuery(copy, deckQuery));
+    const visibleEndings = ownedOf(save, "e").filter((copy) => matchesCardQuery(copy, deckQuery));
 
-    save.deck = strongestOpeners(save).map((copy) => copy.serial);
-    save.endingDeck = strongestEndings.map((copy) => copy.serial);
+    if (!visibleOpeners.length && !visibleEndings.length) {
+        store.set("jc_msg", "No cards match your search.");
+        deckStatus(save);
+        return;
+    }
+
+    if (visibleOpeners.length) {
+        save.deck = strongestOpeners(visibleOpeners).map((copy) => copy.serial);
+    }
+    if (visibleEndings.length) {
+        save.endingDeck = [...visibleEndings]
+            .sort((a, b) => score(cardOf(b), false) - score(cardOf(a), false))
+            .slice(0, 5)
+            .map((copy) => copy.serial);
+    }
 
     writeSave(save);
     deckInit();
@@ -167,5 +192,6 @@ function strong() {
 
 if (!window.SPA) {
     initSortControls(deckInit);
+    initDeckSearch();
     deckInit();
 }

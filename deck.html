@@ -6,21 +6,26 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Jujitsu Cards | Deck</title>
 	<link rel="icon" type="image/png" href="assets/logos/logo.png">
+	<script src="scripts/accent.js"></script>
 	<link rel="stylesheet" href="assets/style.css">
 </head>
 
 <body>
 	<header>
 		<h1>◈ Deck ◈</h1>
-		<p>Pick 5 openers and 5 endings, or use the buttons. Use the belt tabs to look through them.</p>
+		<p>Pick 5 openers and 5 endings, or use the buttons. Scroll by belt on the right, or search for a card.</p>
 	</header>
 
 	<div class="wrapper">
 		<p id="deckMsg" class="message"></p>
 		<p id="deckHp" class="summary"></p>
 		<div class="row">
-			<button class="button" onclick="rand()">🎲 Random</button>
+			<button class="button" onclick="clearDeck()">🧹 Clear</button>
 			<button class="button" onclick="strong()">💪 Strongest</button>
+		</div>
+		<div class="row search-control">
+			<label for="deckSearch">🔍 Search</label>
+			<input id="deckSearch" class="button" type="search" placeholder="Card name or type..." autocomplete="off">
 		</div>
 		<div class="row sort-control">
 			<label for="deckSort">Sort inside belts</label>
@@ -40,6 +45,7 @@
 		<p id="openerSummary" class="summary"></p>
 		<div class="belt-layout">
 			<nav class="belt-sidebar" aria-label="Openers belts">
+				<button type="button" class="button" onclick="focusSearch('deckSearch')">🔍 Search</button>
 				<a class="button" href="#openers-yellow">Yellow</a>
 				<a class="button" href="#openers-orange">Orange</a>
 				<a class="button" href="#openers-green">Green</a>
@@ -55,6 +61,7 @@
 		<p id="endingSummary" class="summary"></p>
 		<div class="belt-layout">
 			<nav class="belt-sidebar" aria-label="Endings belts">
+				<button type="button" class="button" onclick="focusSearch('deckSearch')">🔍 Search</button>
 				<a class="button" href="#endings-yellow">Yellow</a>
 				<a class="button" href="#endings-orange">Orange</a>
 				<a class="button" href="#endings-green">Green</a>

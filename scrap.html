@@ -6,6 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title>Jujitsu Cards | Scrap</title>
 	<link rel="icon" type="image/png" href="assets/logos/logo.png">
+	<script src="scripts/accent.js"></script>
 	<link rel="stylesheet" href="assets/style.css">
 </head>
 
@@ -19,6 +20,10 @@
 		<p id="scrapMsg" class="message"></p>
 		<p class="summary">Tokens: <b id="scrapTokens">0</b> · Normal = 1 token, Holo = 2, Foil = 3, Holofoil = 4</p>
 
+		<div class="row search-control">
+			<label for="scrapSearch">🔍 Search</label>
+			<input id="scrapSearch" class="button" type="search" placeholder="Card name or type..." autocomplete="off">
+		</div>
 		<div class="row sort-control">
 			<label for="scrapSort">Sort inside belts</label>
 			<select id="scrapSort" class="button" data-sort-select>
@@ -35,6 +40,7 @@
 
 		<div class="belt-layout">
 			<nav class="belt-sidebar" aria-label="Belts">
+				<button type="button" class="button" onclick="focusSearch('scrapSearch')">🔍 Search</button>
 				<a class="button" href="#scrap-extras">Extras</a>
 				<a class="button" href="#scrap-yellow">Yellow</a>
 				<a class="button" href="#scrap-orange">Orange</a>

@@ -1,5 +1,12 @@
 const $ = (id) => document.getElementById(id);
 
+document.addEventListener("error", (event) => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && img.classList.contains("art-image")) {
+        img.replaceWith(document.createTextNode(img.dataset.fallback || "🥋"));
+    }
+}, true);
+
 const pc = (value) => Math.round(value * 100) + "%";
 
 const rnd = (items) => items[Math.floor(Math.random() * items.length)];
@@ -138,6 +145,133 @@ const initSortControls = (onChange) => {
     });
 };
 
+const focusSearch = (id) => {
+    const input = $(id);
+    if (input) {
+        input.focus();
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+};
+
+const applyCardSearch = (rootIds, query) => {
+    const q = query.trim().toLowerCase();
+    const roots = Array.isArray(rootIds) ? rootIds : [rootIds];
+    const visibleSections = new Set();
+
+    roots.forEach((rootId) => {
+        document.querySelectorAll(`#${rootId} .belt-section`).forEach((section) => {
+            const cards = [...section.querySelectorAll(".card")];
+            let matches = 0;
+
+            cards.forEach((el) => {
+                const name = el.querySelector("h3")?.textContent || "";
+                const tag = el.querySelector(".tag")?.textContent || "";
+                const ok = !q || (name + " " + tag).toLowerCase().includes(q);
+                el.hidden = !ok;
+                if (ok) matches++;
+            });
+
+            const show = !q || matches > 0;
+            section.hidden = !show;
+            if (show) visibleSections.add(section.id);
+
+            const grid = section.querySelector(".grid");
+            const empty = section.querySelector(".summary");
+            if (grid && empty) {
+                if (!empty.dataset.original) empty.dataset.original = empty.textContent;
+                grid.hidden = q && matches === 0;
+                empty.hidden = !grid.hidden;
+                empty.textContent = grid.hidden ? "No matching cards." : empty.dataset.original;
+            }
+        });
+    });
+
+    document.querySelectorAll(".belt-sidebar .button[href^='#']").forEach((link) => {
+        link.classList.toggle("dim", Boolean(q) && !visibleSections.has(link.getAttribute("href").slice(1)));
+    });
+};
+
+const cardNodeCache = new WeakMap();
+
+const renderSections = (container, specs, makeCard, updateCard) => {
+    let cache = cardNodeCache.get(container);
+    if (!cache) {
+        cache = { cards: new Map(), sections: new Map() };
+        cardNodeCache.set(container, cache);
+    }
+
+    const wantedKeys = new Set();
+    const wantedSections = new Set();
+
+    specs.forEach((spec, sectionIndex) => {
+        wantedSections.add(spec.id);
+
+        let section = cache.sections.get(spec.id);
+        if (!section) {
+            section = document.createElement("section");
+            section.id = spec.id;
+            section.className = "belt-section";
+            section.innerHTML = `<h3></h3><div class="grid"></div><p class="summary" hidden></p>`;
+            cache.sections.set(spec.id, section);
+        }
+        section.querySelector("h3").textContent = spec.title;
+
+        const expectedSection = container.children[sectionIndex];
+        if (expectedSection !== section) {
+            container.insertBefore(section, expectedSection || null);
+        }
+
+        const grid = section.querySelector(".grid");
+        const empty = section.querySelector(".summary");
+        empty.dataset.original = spec.empty;
+        empty.textContent = spec.empty;
+
+        spec.copies.forEach((copy, index) => {
+            const key = spec.id + ":" + copy.serial;
+            wantedKeys.add(key);
+
+            let node = cache.cards.get(key);
+            if (!node) {
+                const tpl = document.createElement("template");
+                tpl.innerHTML = makeCard(copy).trim();
+                node = tpl.content.firstElementChild;
+                cache.cards.set(key, node);
+            }
+            updateCard(node, copy);
+
+            const current = grid.children[index];
+            if (current !== node) {
+                grid.insertBefore(node, current || null);
+            }
+        });
+
+        [...grid.children].slice(spec.copies.length).forEach((node) => {
+            const key = spec.id + ":" + node.dataset.serial;
+            node.remove();
+            if (cache.cards.get(key) === node) {
+                cache.cards.delete(key);
+            }
+        });
+
+        grid.hidden = spec.copies.length === 0;
+        empty.hidden = spec.copies.length > 0;
+    });
+
+    cache.sections.forEach((section, id) => {
+        if (!wantedSections.has(id)) {
+            section.remove();
+            cache.sections.delete(id);
+        }
+    });
+
+    cache.cards.forEach((node, key) => {
+        if (!wantedKeys.has(key)) {
+            node.remove();
+            cache.cards.delete(key);
+        }
+    });
+};
+
 function bad(opener, ending) {
     if (opener.en !== "N" && opener.en === ending.t) {
         return "Already ends with a " + TN[opener.en].toLowerCase();
@@ -154,6 +288,17 @@ function bad(opener, ending) {
     return "";
 }
 
+const cardTagText = (cardData, kind) => kind === "e"
+    ? `Ending · ${TN[cardData.t]} · from ${FN[cardData.f]}`
+    : `Opener · ends: ${TN[cardData.en]} · leaves: ${cardData.po === "S" ? "Standing" : "Ground"}`;
+
+const matchesCardQuery = (copy, query) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    const view = copyView(copy);
+    return (view.n + " " + cardTagText(view, kindOf(copy))).toLowerCase().includes(q);
+};
+
 function card(cardData, kind, options = {}) {
     const isEnding = kind === "e";
     const tagName = options.tag || "div";
@@ -168,9 +313,7 @@ function card(cardData, kind, options = {}) {
         `;
     };
 
-    const tag = isEnding
-        ? `Ending · ${TN[cardData.t]} · from ${FN[cardData.f]}`
-        : `Opener · ends: ${TN[cardData.en]} · leaves: ${cardData.po === "S" ? "Standing" : "Ground"}`;
+    const tag = cardTagText(cardData, kind);
 
     const note = options.note ? `<div class="tag">✗ ${options.note}</div>` : "";
 
@@ -186,7 +329,7 @@ function card(cardData, kind, options = {}) {
     return `
         <${tagName} class="${className}"${attr}>
             <h3>${cardData.n}</h3>
-            <div class="art">${isEnding ? IC[cardData.t] : "🥋"}${serial}${badge}</div>
+            <div class="art"><img class="art-image" src="assets/cards/${cardData.belt}/${cardData.id}.png" alt="" data-fallback="${isEnding ? IC[cardData.t] : "🥋"}">${serial}${badge}</div>
             <div class="tag">${options.tagText || tag}</div>
             ${stat("EFF", cardData.e)}
             ${stat("STY", cardData.s)}
