@@ -33,18 +33,19 @@
 			<button type="button" class="button" data-sort-dir></button>
 		</div>
 
-		<div id="scrapTabs" class="row">
-			<button class="button tab" data-tab="extras" onclick="showTab('extras')">Extra copies</button>
-			<button class="button tab" data-tab="yellow" onclick="showTab('yellow')">Yellow</button>
-			<button class="button tab" data-tab="orange" onclick="showTab('orange')">Orange</button>
-			<button class="button tab" data-tab="green" onclick="showTab('green')">Green</button>
-			<button class="button tab" data-tab="blue" onclick="showTab('blue')">Blue</button>
-			<button class="button tab" data-tab="purple" onclick="showTab('purple')">Purple</button>
-			<button class="button tab" data-tab="brown" onclick="showTab('brown')">Brown</button>
-			<button class="button tab" data-tab="black" onclick="showTab('black')">Black</button>
+		<div class="belt-layout">
+			<nav class="belt-sidebar" aria-label="Belts">
+				<a class="button" href="#scrap-extras">Extras</a>
+				<a class="button" href="#scrap-yellow">Yellow</a>
+				<a class="button" href="#scrap-orange">Orange</a>
+				<a class="button" href="#scrap-green">Green</a>
+				<a class="button" href="#scrap-blue">Blue</a>
+				<a class="button" href="#scrap-purple">Purple</a>
+				<a class="button" href="#scrap-brown">Brown</a>
+				<a class="button" href="#scrap-black">Black</a>
+			</nav>
+			<div id="scrapCards"></div>
 		</div>
-		<p id="scrapEmpty" class="summary" hidden></p>
-		<div id="scrapCards" class="grid"></div>
 	</div>
 
 	<div class="scrap-bar">

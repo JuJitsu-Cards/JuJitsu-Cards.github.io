@@ -1,15 +1,18 @@
 // Scrap page: the page itself is in scrap.html, this file shows your cards and scraps the ones you pick.
 
-let scrapTab = "extras";        // "extras" or a belt name
 const selectedSerials = new Set();
 
-// The copies shown in the open tab
-function copiesInTab(save) {
-    const copies = scrapTab === "extras"
-        ? extraCopies(save)
-        : save.copies.filter((copy) => cardOf(copy).belt === scrapTab);
+function beltLabel(belt) {
+    return typeof beltName === "function" ? beltName(belt) : belt;
+}
 
-    return copies.sort(copySorter());
+function beltSection(id, title, content, empty) {
+    return `
+        <section id="${id}" class="belt-section">
+            <h3>${title}</h3>
+            ${content ? `<div class="grid">${content}</div>` : `<p class="summary">${empty}</p>`}
+        </section>
+    `;
 }
 
 function selectedCopies(save) {
@@ -50,33 +53,42 @@ function scrapInit() {
     store.set("jc_msg", "");
     $("scrapTokens").textContent = save.tokens;
 
-    document.querySelectorAll("#scrapTabs .tab").forEach((tab) => {
-        tab.classList.toggle("active", tab.dataset.tab === scrapTab);
+    const inDeck = [...save.deck, ...save.endingDeck];
+    const extras = extraCopies(save).sort(copySorter());
+    const sections = [
+        beltSection(
+            "scrap-extras",
+            "Extra copies",
+            extras.map((copy) => card(copyView(copy), kindOf(copy), {
+                tag: "button",
+                cls: selectedSerials.has(copy.serial) ? " selected" : "",
+                badge: inDeck.includes(copy.serial) ? "In deck" : "",
+                attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
+            })).join(""),
+            "You have no extra copies. Extra copies are the cards you own more than once, except the best one."
+        )
+    ];
+
+    BELTS.forEach((belt) => {
+        const copies = save.copies
+            .filter((copy) => cardOf(copy).belt === belt)
+            .sort(copySorter());
+
+        sections.push(beltSection(
+            `scrap-${belt}`,
+            beltLabel(belt),
+            copies.map((copy) => card(copyView(copy), kindOf(copy), {
+                tag: "button",
+                cls: selectedSerials.has(copy.serial) ? " selected" : "",
+                badge: inDeck.includes(copy.serial) ? "In deck" : "",
+                attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
+            })).join(""),
+            "You don't own any cards of this belt yet."
+        ));
     });
 
-    const copies = copiesInTab(save);
-    const inDeck = [...save.deck, ...save.endingDeck];
-
-    $("scrapEmpty").hidden = copies.length > 0;
-    $("scrapEmpty").textContent = scrapTab === "extras"
-        ? "You have no extra copies. Extra copies are the cards you own more than once, except the best one."
-        : "You don't own any cards of this belt yet.";
-
-    $("scrapCards").innerHTML = copies.map((copy) => {
-        return card(copyView(copy), kindOf(copy), {
-            tag: "button",
-            cls: selectedSerials.has(copy.serial) ? " selected" : "",
-            badge: inDeck.includes(copy.serial) ? "In deck" : "",
-            attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
-        });
-    }).join("");
-
+    $("scrapCards").innerHTML = sections.join("");
     scrapStatus(save);
-}
-
-function showTab(tab) {
-    scrapTab = tab;
-    scrapInit();
 }
 
 function toggleScrap(serial) {

@@ -38,31 +38,33 @@
 
 		<h2>Openers (<span id="deckCount">0</span>/5 picked)</h2>
 		<p id="openerSummary" class="summary"></p>
-		<div id="openerTabs" class="row">
-			<button class="button tab" data-belt="yellow" onclick="showBelt('openers', 'yellow')">Yellow</button>
-			<button class="button tab" data-belt="orange" onclick="showBelt('openers', 'orange')">Orange</button>
-			<button class="button tab" data-belt="green" onclick="showBelt('openers', 'green')">Green</button>
-			<button class="button tab" data-belt="blue" onclick="showBelt('openers', 'blue')">Blue</button>
-			<button class="button tab" data-belt="purple" onclick="showBelt('openers', 'purple')">Purple</button>
-			<button class="button tab" data-belt="brown" onclick="showBelt('openers', 'brown')">Brown</button>
-			<button class="button tab" data-belt="black" onclick="showBelt('openers', 'black')">Black</button>
+		<div class="belt-layout">
+			<nav class="belt-sidebar" aria-label="Openers belts">
+				<a class="button" href="#openers-yellow">Yellow</a>
+				<a class="button" href="#openers-orange">Orange</a>
+				<a class="button" href="#openers-green">Green</a>
+				<a class="button" href="#openers-blue">Blue</a>
+				<a class="button" href="#openers-purple">Purple</a>
+				<a class="button" href="#openers-brown">Brown</a>
+				<a class="button" href="#openers-black">Black</a>
+			</nav>
+			<div id="deckOpeners"></div>
 		</div>
-		<p id="openerEmpty" class="summary" hidden>You don't own any openers of this belt yet.</p>
-		<div id="deckOpeners" class="grid"></div>
 
 		<h2>Endings (<span id="endingCount">0</span>/5 picked)</h2>
 		<p id="endingSummary" class="summary"></p>
-		<div id="endingTabs" class="row">
-			<button class="button tab" data-belt="yellow" onclick="showBelt('endings', 'yellow')">Yellow</button>
-			<button class="button tab" data-belt="orange" onclick="showBelt('endings', 'orange')">Orange</button>
-			<button class="button tab" data-belt="green" onclick="showBelt('endings', 'green')">Green</button>
-			<button class="button tab" data-belt="blue" onclick="showBelt('endings', 'blue')">Blue</button>
-			<button class="button tab" data-belt="purple" onclick="showBelt('endings', 'purple')">Purple</button>
-			<button class="button tab" data-belt="brown" onclick="showBelt('endings', 'brown')">Brown</button>
-			<button class="button tab" data-belt="black" onclick="showBelt('endings', 'black')">Black</button>
+		<div class="belt-layout">
+			<nav class="belt-sidebar" aria-label="Endings belts">
+				<a class="button" href="#endings-yellow">Yellow</a>
+				<a class="button" href="#endings-orange">Orange</a>
+				<a class="button" href="#endings-green">Green</a>
+				<a class="button" href="#endings-blue">Blue</a>
+				<a class="button" href="#endings-purple">Purple</a>
+				<a class="button" href="#endings-brown">Brown</a>
+				<a class="button" href="#endings-black">Black</a>
+			</nav>
+			<div id="deckEndings"></div>
 		</div>
-		<p id="endingEmpty" class="summary" hidden>You don't own any endings of this belt yet.</p>
-		<div id="deckEndings" class="grid"></div>
 	</div>
 
 	<a class="back-button" href="index.html">← Back</a>

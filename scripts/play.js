@@ -80,17 +80,48 @@ function nxt() {
     }
 }
 
+// The computer's expected damage for one move (it uses the same rules as mv)
+function expectedDamage(opener, ending, hasBonus) {
+    const effectiveness = ending ? (opener.e + ending.e) / 2 : opener.e;
+    let style = ending ? Math.max(opener.s, ending.s) : opener.s;
+    if (hasBonus) {
+        style = Math.min(1, style * 2);
+    }
+
+    const impact = (opener.i + (ending ? ending.i : 0)) * 100;
+    return effectiveness * impact * (1 + style / 2);
+}
+
+// Level 1: look at every move the computer is allowed to make and play the one
+// that does the most damage on average. A bit of randomness (+/- 15%) keeps it from
+// always playing in the same order.
 function ai() {
     if (G.over) {
         return;
     }
 
     const deck = G.decks[1];
-    const opener = rnd(deck.o);
-    const compatibleEndings = deck.e.filter((ending) => !bad(opener, ending));
-    const ending = compatibleEndings.length ? rnd(compatibleEndings) : null;
+    const options = [];
 
-    mv(1, opener, ending);
+    deck.o.forEach((opener) => {
+        const fittingEndings = deck.e.filter((ending) => !bad(opener, ending));
+
+        // An opener can only be played alone when no ending fits it
+        if (fittingEndings.length === 0) {
+            options.push({ opener, ending: null });
+        }
+
+        fittingEndings.forEach((ending) => options.push({ opener, ending }));
+    });
+
+    const rated = options.map((option) => {
+        const noise = 0.85 + Math.random() * 0.3;
+        return { ...option, value: expectedDamage(option.opener, option.ending, G.bonus[1]) * noise };
+    });
+
+    const best = rated.reduce((top, option) => (option.value > top.value ? option : top));
+
+    mv(1, best.opener, best.ending);
 }
 
 function mv(playerIndex, opener, ending) {

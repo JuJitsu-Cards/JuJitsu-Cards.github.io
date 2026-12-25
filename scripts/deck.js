@@ -1,17 +1,36 @@
 // Deck page: the page itself is in deck.html, this file draws your cards and handles picking.
 // A deck holds numbered copies you own: 5 openers and up to 5 endings.
 
-// Which belt tab is open for the openers and for the endings
-let openerBelt = "yellow";
-let endingBelt = "yellow";
-
 const sumOf = (items, getValue) => items.reduce((total, item) => total + getValue(item), 0);
 
-// Your copies of one kind and belt, in the same order as the card list
-function ownedCopies(save, kind, belt) {
-    return save.copies
-        .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
-        .sort(copySorter());
+function beltLabel(belt) {
+    return typeof beltName === "function" ? beltName(belt) : belt;
+}
+
+function beltSection(belt, kind, content, empty, idPrefix) {
+    return `
+        <section id="${idPrefix}-${belt}" class="belt-section">
+            <h3>${beltLabel(belt)}</h3>
+            ${content ? `<div class="grid">${content}</div>` : `<p class="summary">${empty}</p>`}
+        </section>
+    `;
+}
+
+function renderDeckSections(save, kind, listName, pickFn, idPrefix) {
+    return BELTS.map((belt) => {
+        const copies = save.copies
+            .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
+            .sort(copySorter());
+        const content = copies.map((copy) => {
+            return card(copyView(copy), kind, {
+                tag: "button",
+                cls: pickedCard(save, copy, listName) ? " selected" : "",
+                attr: `onclick="${pickFn}(${copy.serial})" data-serial="${copy.serial}"`
+            });
+        }).join("");
+
+        return beltSection(belt, kind, content, `You don't own any ${kind === "o" ? "openers" : "endings"} of this belt yet.`, idPrefix);
+    }).join("");
 }
 
 function pickedCard(save, copy, listName) {
@@ -61,47 +80,10 @@ function deckInit() {
 
     deckStatus(save);
 
-    document.querySelectorAll("#openerTabs .tab").forEach((tab) => {
-        tab.classList.toggle("active", tab.dataset.belt === openerBelt);
-    });
-
-    document.querySelectorAll("#endingTabs .tab").forEach((tab) => {
-        tab.classList.toggle("active", tab.dataset.belt === endingBelt);
-    });
-
-    const openers = ownedCopies(save, "o", openerBelt);
-    const endings = ownedCopies(save, "e", endingBelt);
-
-    $("openerEmpty").hidden = openers.length > 0;
-    $("endingEmpty").hidden = endings.length > 0;
-
-    $("deckOpeners").innerHTML = openers.map((copy) => {
-        return card(copyView(copy), "o", {
-            tag: "button",
-            cls: pickedCard(save, copy, "deck") ? " selected" : "",
-            attr: `onclick="pick(${copy.serial})" data-serial="${copy.serial}"`
-        });
-    }).join("");
-
-    $("deckEndings").innerHTML = endings.map((copy) => {
-        return card(copyView(copy), "e", {
-            tag: "button",
-            cls: pickedCard(save, copy, "endingDeck") ? " selected" : "",
-            attr: `onclick="pickEnding(${copy.serial})" data-serial="${copy.serial}"`
-        });
-    }).join("");
+    $("deckOpeners").innerHTML = renderDeckSections(save, "o", "deck", "pick", "openers");
+    $("deckEndings").innerHTML = renderDeckSections(save, "e", "endingDeck", "pickEnding", "endings");
 
     window.scrollTo(0, scrollY);
-}
-
-function showBelt(kind, belt) {
-    if (kind === "openers") {
-        openerBelt = belt;
-    } else {
-        endingBelt = belt;
-    }
-
-    deckInit();
 }
 
 // Adds the copy if it is not picked yet, removes it if it is.
