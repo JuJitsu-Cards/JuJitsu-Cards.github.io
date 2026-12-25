@@ -136,7 +136,7 @@ const O = [
     { id: "purple-04", name: "Collar Grab Defense: Strikes + O Goshi", effectiveness: 0.55, style: 0.20, impact: 0.23, endsWith: "N", leavesOpponent: "G", belt: "purple" },
     { id: "purple-05", name: "Collar Grab Defense: Arm Lock + O Goshi", effectiveness: 0.50, style: 0.20, impact: 0.25, endsWith: "N", leavesOpponent: "G", belt: "purple" },
     { id: "purple-06", name: "Collar Grab Defense: Arm and Shoulder Lock + Self-Fall", effectiveness: 0.40, style: 0.30, impact: 0.30, endsWith: "L", leavesOpponent: "G", belt: "purple" },
-    { id: "purple-07", name: "Tsukkomi Jime Defense: Soto Gari", effectiveness: 0.50, style: 0.20, impact: 0.25, endsWith: "N", leavesOpponent: "G", belt: "purple" },
+    { id: "purple-07", name: "Tsukkomi Jime Defense: O Soto Gari", effectiveness: 0.50, style: 0.20, impact: 0.25, endsWith: "N", leavesOpponent: "G", belt: "purple" },
     { id: "purple-08", name: "Tsukkomi Jime Defense: O Goshi", effectiveness: 0.60, style: 0.15, impact: 0.21, endsWith: "N", leavesOpponent: "G", belt: "purple" },
     { id: "purple-09", name: "Tsukkomi Jime Defense: Waki Gatame", effectiveness: 0.40, style: 0.30, impact: 0.30, endsWith: "L", leavesOpponent: "G", belt: "purple" },
     { id: "purple-10", name: "Painful Pressure Points", effectiveness: 0.70, style: 0.10, impact: 0.19, endsWith: "P", leavesOpponent: "S", belt: "purple" },
