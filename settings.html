@@ -18,6 +18,10 @@
 
 	<div class="wrapper">
 		<p id="settingsMsg" class="message"></p>
+		<p class="summary">Logged in as <b id="accountEmail"></b></p>
+		<div class="row">
+			<button class="button" onclick="logout()">Log out</button>
+		</div>
 		<p class="summary">Belt: <b id="settingBeltName"></b> · Tokens: <b id="settingTokens"></b> · Cards owned: <b
 				id="settingCards"></b></p>
 
@@ -65,9 +69,11 @@
 
 	<a class="back-button" href="index.html">← Back</a>
 
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
 	<script src="scripts/data.js"></script>
 	<script src="scripts/common.js"></script>
 	<script src="scripts/save.js"></script>
+	<script src="scripts/server.js"></script>
 	<script src="scripts/settings.js"></script>
 </body>
 

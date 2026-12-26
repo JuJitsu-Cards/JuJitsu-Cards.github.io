@@ -571,3 +571,26 @@ button.card:hover:not([disabled]) {
 .reset-confirm .confirm-box {
     margin: 10px 0 0
 }
+
+/* Login page */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+    margin: 0 auto;
+    text-align: left
+}
+
+.login-form input {
+    padding: 10px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    font: inherit;
+    color: var(--text-color);
+    background: var(--card)
+}
+
+.login-form .row {
+    justify-content: center
+}

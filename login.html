@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Jujitsu Cards | Log in</title>
+	<link rel="icon" type="image/png" href="assets/logos/logo.png">
+	<script src="scripts/accent.js"></script>
+	<link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+	<header>
+		<h1>◈ Log in ◈</h1>
+		<p>Log in or create an account to keep your cards.</p>
+	</header>
+
+	<div class="wrapper">
+		<p id="loginMsg" class="message"></p>
+		<div class="login-form">
+			<label for="email">Email</label>
+			<input id="email" type="email" autocomplete="email">
+			<label for="password">Password (at least 6 characters)</label>
+			<input id="password" type="password" autocomplete="current-password" minlength="6">
+			<div class="row">
+				<button class="button" onclick="logIn()">Log in</button>
+				<button class="button" onclick="signUp()">Create account</button>
+			</div>
+		</div>
+	</div>
+
+	<a class="back-button" href="index.html">← Back</a>
+
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
+	<script src="scripts/data.js"></script>
+	<script src="scripts/common.js"></script>
+	<script src="scripts/save.js"></script>
+	<script src="scripts/server.js"></script>
+	<script src="scripts/login.js"></script>
+</body>
+
+</html>

@@ -55,54 +55,34 @@ function packsInit() {
     $("starterSection").hidden = !save.starterReady;
 }
 
-function openStarter() {
-    const save = getSave();
-    const copies = openStarterPack(save);
+// Runs a server action, shows the cards you got (or the error), and redraws the page
+async function packAction(action, title) {
+    try {
+        const copies = await action();
 
-    writeSave(save);
-    packsInit();
-
-    if (copies.length) {
-        showReveal("Your starter pack", copies);
+        packsInit();
+        showReveal(typeof title === "function" ? title() : title, copies);
+    } catch (error) {
+        $("packMsg").textContent = error.message;
     }
+}
+
+function openStarter() {
+    packAction(() => openStarterPack(), "Your starter pack");
 }
 
 function openDaily() {
-    const save = getSave();
-    const copies = openDailyPack(save);
-
-    writeSave(save);
-    packsInit();
-
-    if (copies.length) {
-        showReveal("Your daily pack", copies);
-    }
+    packAction(() => openDailyPack(), "Your daily pack");
 }
 
 function buy(kind) {
-    const save = getSave();
-    const copies = buyPack(save, kind);
-
-    writeSave(save);
-    packsInit();
-
-    if (copies.length) {
-        showReveal(kind === "o" ? "Your Opener Pack" : "Your Ending Pack", copies);
-    }
+    packAction(() => buyPack(kind), kind === "o" ? "Your Opener Pack" : "Your Ending Pack");
 }
 
 function promoteNow() {
-    const save = getSave();
-    const copies = promote(save);
-
-    writeSave(save);
-    packsInit();
-
-    if (copies.length) {
-        showReveal("You are now " + beltName(save.belt) + " belt! Here is your free pack", copies);
-    }
+    packAction(() => promote(), () => "You are now " + beltName(getSave().belt) + " belt! Here is your free pack");
 }
 
 if (!window.SPA) {
-    packsInit();
+    startPage(packsInit);
 }

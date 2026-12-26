@@ -1,7 +1,8 @@
+// Colours the page by your belt right away. The belt is remembered here by server.js.
 try {
-    const save = JSON.parse(localStorage.getItem("jc_save") || "null");
-    if (save && save.belt) {
-        document.documentElement.dataset.belt = save.belt;
+    const belt = localStorage.getItem("jc_belt");
+    if (belt) {
+        document.documentElement.dataset.belt = belt;
     }
 } catch (error) {
 }

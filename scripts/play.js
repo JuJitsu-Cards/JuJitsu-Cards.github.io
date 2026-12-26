@@ -360,5 +360,5 @@ function render() {
 }
 
 if (!window.SPA) {
-    playInit();
+    startPage(playInit);
 }

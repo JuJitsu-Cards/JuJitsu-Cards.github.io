@@ -193,5 +193,5 @@ function strong() {
 if (!window.SPA) {
     initSortControls(deckInit);
     initDeckSearch();
-    deckInit();
+    startPage(deckInit);
 }

@@ -12,75 +12,103 @@ function settingsInit() {
 
     $("settingsMsg").textContent = store.get("jc_msg", "");
     store.set("jc_msg", "");
+
     $("settingBeltName").textContent = beltName(save.belt);
     $("settingTokens").textContent = save.tokens;
     $("settingCards").textContent = save.copies.length;
-
     $("settingsBelt").value = save.belt;
+
+    sb.auth.getUser().then(({ data }) => {
+        $("accountEmail").textContent = data.user ? data.user.email : "";
+    });
+}
+
+// The testing tools only work for an admin account: the server checks it
+async function devAction(name, args) {
+    try {
+        const data = await rpc(name, args);
+
+        await loadState();
+        settingsInit();
+        return { ok: true, data };
+    } catch (error) {
+        $("settingsMsg").textContent = error.message.includes("Admin only")
+            ? "The testing tools only work for an admin account."
+            : error.message;
+        return { ok: false };
+    }
+}
+
+function rollVersionLocal() {
+    let roll = Math.random();
+
+    for (const version of VERSIONS) {
+        roll -= VERSION_CHANCE[version];
+        if (roll < 0) {
+            return version;
+        }
+    }
+
+    return "normal";
 }
 
 function addTokens(amount) {
-    const save = getSave();
-    save.tokens += amount;
-    writeSave(save);
-    settingsInit();
+    devAction("dev_add_tokens", { p_amount: amount });
 }
 
-function giveHolofoil() {
-    const save = getSave();
-    const picked = rnd(O.filter((item) => item.belt === save.belt));
-    const copy = addCopy(save, picked, "holofoil");
+async function giveHolofoil() {
+    const picked = rnd(O.filter((item) => item.belt === getSave().belt));
+    const result = await devAction("dev_give_cards", { p_card_ids: [picked.id], p_versions: ["holofoil"] });
 
-    writeSave(save);
-    settingsInit();
-    showReveal("Your Holofoil card", [copy]);
+    if (result.ok) {
+        showReveal("Your Holofoil card", result.data);
+    }
 }
 
-function giveHolofoilPack() {
-    const save = getSave();
-    const copies = openPack(save, dailyKinds());
+async function giveHolofoilPack() {
+    const belt = getSave().belt;
+    const kinds = Array.from({ length: 6 }, (_, index) => (index === 0 || Math.random() < 0.25 ? "e" : "o"));
+    const ids = kinds.map((kind) => rnd((kind === "o" ? O : E).filter((item) => item.belt === belt)).id);
+    const versions = ids.map(() => rollVersionLocal());
 
-    if (!copies.some((copy) => copy.version === "holofoil")) {
-        rnd(copies).version = "holofoil";
+    if (!versions.includes("holofoil")) {
+        versions[Math.floor(Math.random() * versions.length)] = "holofoil";
     }
 
-    writeSave(save);
-    settingsInit();
-    showReveal("Your Holofoil pack", copies);
+    const result = await devAction("dev_give_cards", { p_card_ids: ids, p_versions: versions });
+
+    if (result.ok) {
+        showReveal("Your Holofoil pack", result.data);
+    }
 }
 
-function giveAllCards() {
-    const save = getSave();
-    const before = save.copies.length;
+async function giveAllCards() {
+    const ids = [...O, ...E].map((item) => item.id);
+    const result = await devAction("dev_give_cards", { p_card_ids: ids, p_versions: ids.map(rollVersionLocal) });
 
-    [...O, ...E].forEach((item) => {
-        addCopy(save, item, rollVersion());
-    });
-
-    writeSave(save);
-    settingsInit();
-    $("settingsMsg").textContent = `Added ${save.copies.length - before} cards (one copy of every card).`;
+    if (result.ok) {
+        $("settingsMsg").textContent = `Added ${result.data.length} cards (one copy of every card).`;
+    }
 }
 
 function setBelt() {
-    const save = getSave();
-    save.belt = $("settingsBelt").value;
-    writeSave(save);
-    settingsInit();
+    devAction("dev_set_belt", { p_belt: $("settingsBelt").value });
 }
 
 function cancelReset() {
     $("resetConfirm").open = false;
 }
 
-function resetSave() {
-    store.set(SAVE_KEY, null);
-    getSave();
+async function resetSave() {
     $("resetConfirm").open = false;
-    settingsInit();
-    $("settingsMsg").textContent = "Save reset. Your starter pack is waiting on the Packs page.";
+
+    const result = await devAction("dev_reset");
+
+    if (result.ok) {
+        $("settingsMsg").textContent = "Account reset. Your starter pack is waiting on the Packs page.";
+    }
 }
 
 if (!window.SPA) {
-    settingsInit();
+    startPage(settingsInit);
 }

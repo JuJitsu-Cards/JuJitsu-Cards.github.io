@@ -172,21 +172,24 @@ function cancelScrap() {
     $("scrapConfirm").hidden = true;
 }
 
-function confirmScrap() {
-    const save = getSave();
+async function confirmScrap() {
     const serials = [...selectedSerials];
-    const tokens = scrapCopies(save, serials);
 
-    writeSave(save);
-    selectedSerials.clear();
+    try {
+        const tokens = await scrapCopies(serials);
 
-    store.set("jc_msg", `Scrapped ${serials.length} card${serials.length === 1 ? "" : "s"} for ${tokens} tokens. ` +
-        serials.map((serial) => "#" + serial).join(", ") + (serials.length === 1 ? " is" : " are") + " gone forever.");
+        selectedSerials.clear();
+        store.set("jc_msg", `Scrapped ${serials.length} card${serials.length === 1 ? "" : "s"} for ${tokens} tokens. ` +
+            serials.map((serial) => "#" + serial).join(", ") + (serials.length === 1 ? " is" : " are") + " gone forever.");
+    } catch (error) {
+        store.set("jc_msg", error.message);
+    }
+
     scrapInit();
 }
 
 if (!window.SPA) {
     initSortControls(scrapInit);
     initScrapSearch();
-    scrapInit();
+    startPage(scrapInit);
 }
