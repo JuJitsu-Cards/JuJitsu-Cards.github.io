@@ -28,6 +28,16 @@
 				<button class="button" onclick="signUp()">Create account</button>
 			</div>
 		</div>
+
+		<!-- Shown after "Create account": the code that was sent to the email -->
+		<div id="codeBox" class="login-form" hidden>
+			<label for="code">We sent a code to <b id="codeEmail"></b>. Enter it here</label>
+			<input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+			<div class="row">
+				<button class="button" onclick="confirmCode()">Confirm</button>
+				<button class="button" onclick="resendCode()">Send a new code</button>
+			</div>
+		</div>
 	</div>
 
 	<a class="back-button" href="index.html">← Back</a>
