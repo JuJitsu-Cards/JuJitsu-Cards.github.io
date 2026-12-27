@@ -24,14 +24,39 @@ async function rpc(name, args) {
 // Deck changes are sent one after another, so the last one always wins
 let deckSaveChain = Promise.resolve();
 
+async function loadAdminFlag() {
+    if (!STATE || typeof STATE.is_admin === "boolean") return;
+
+    const { data } = await sb.auth.getUser();
+    if (!data.user) return;
+
+    if (data.user.app_metadata?.is_admin === true || data.user.user_metadata?.is_admin === true) {
+        STATE.is_admin = true;
+        return;
+    }
+
+    const { data: profile, error } = await sb
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+    if (!error && profile) {
+        STATE.is_admin = profile.is_admin === true;
+    }
+}
+
 async function loadState() {
     await deckSaveChain;
     await rpc("ensure_profile");
     STATE = await rpc("get_state");
+    await loadAdminFlag();
     applyBeltAccent(STATE.belt);
     rememberBelt(STATE.belt);
     return STATE;
 }
+
+const isAdmin = () => Boolean(STATE && STATE.is_admin === true);
 
 const getSave = () => STATE;
 

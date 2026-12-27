@@ -36,7 +36,10 @@
 body {
   margin: 0;
   text-align: center;
-  background: var(--background);
+  background:
+    radial-gradient(ellipse 80% 320px at 50% -80px, rgba(var(--accent-rgb), 0.1), transparent 70%),
+    var(--background);
+  background-attachment: fixed;
   font-family: 'Lexend';
 }
 
@@ -82,7 +85,24 @@ abbr {
 }
 
 header {
-    margin: 100px 0;
+    margin: 34px 0 22px;
+}
+
+header::after {
+    content: "";
+    display: block;
+    width: min(980px, calc(100% - 32px));
+    height: 1px;
+    margin: 16px auto 0;
+    background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.35), transparent);
+}
+
+body.home header {
+    margin: 90px 0 56px;
+}
+
+body.home header::after {
+    display: none;
 }
 
 .row {
@@ -145,8 +165,10 @@ header {
 
 .belt-section h3 {
     margin: 0 0 10px;
+    padding-bottom: 6px;
     font-size: 1rem;
-    color: var(--text-color)
+    color: var(--text-color);
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.18)
 }
 
 .belt-section .summary {
@@ -204,6 +226,13 @@ select.button:focus-visible {
     z-index: 100;
 }
 
+body.home .back-button {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border-radius: 50%;
+}
+
 .button[disabled] {
     opacity: 0.45;
     cursor: not-allowed;
@@ -257,6 +286,14 @@ select.button {
     text-align: center
 }
 
+.message {
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: rgba(var(--accent-rgb), 0.1);
+    color: var(--text-color)
+}
+
 .message:empty {
     display: none
 }
@@ -268,6 +305,14 @@ select.button {
     max-width: 400px;
     margin: 0 auto;
     text-align: center
+}
+
+.menu svg {
+    transition: transform 0.15s ease
+}
+
+.menu a:hover svg {
+    transform: scale(1.1)
 }
 
 .big {
@@ -299,12 +344,13 @@ select.button {
     min-width: 0;
     padding: 7px;
     border: 4px solid #e8c500;
-    border-radius: 12px;
-    background: var(--card);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #242424, var(--card) 42%);
     color: var(--text-color);
     text-align: left;
     overflow: hidden;
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25)
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s ease, box-shadow 0.18s ease
 }
 
 button.card {
@@ -312,17 +358,19 @@ button.card {
 }
 
 button.card:hover:not([disabled]) {
-    transform: translateY(-3px)
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(var(--art-rgb, var(--accent-rgb)), 0.45)
 }
 
-/* Belt colours: the border of an opener shows its belt */
-.card.belt-yellow { border-color: #e8c500 }
-.card.belt-orange { border-color: #f08a24 }
-.card.belt-green { border-color: #3aa655 }
-.card.belt-blue { border-color: #3b82f6 }
-.card.belt-purple { border-color: #9b5de5 }
-.card.belt-brown { border-color: #8b5a2b }
-.card.belt-black { border-color: #0b0b0b; box-shadow: 0 0 0 2px #e5e5e5, 0 3px 8px rgba(0, 0, 0, 0.25) }
+/* Belt colours: the border and art tint of an opener show its belt */
+.card.belt-yellow { --art-rgb: 232, 197, 0; border-color: #e8c500 }
+.card.belt-orange { --art-rgb: 240, 138, 36; border-color: #f08a24 }
+.card.belt-green { --art-rgb: 58, 166, 85; border-color: #3aa655 }
+.card.belt-blue { --art-rgb: 59, 130, 246; border-color: #3b82f6 }
+.card.belt-purple { --art-rgb: 155, 93, 229; border-color: #9b5de5 }
+.card.belt-brown { --art-rgb: 139, 90, 43; border-color: #8b5a2b }
+.card.belt-black { --art-rgb: 229, 229, 229; border-color: #0b0b0b; box-shadow: 0 0 0 2px #e5e5e5, 0 3px 8px rgba(0, 0, 0, 0.25) }
+button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 10px 22px rgba(0, 0, 0, 0.38) }
 
 .card.ending {
     border-color: #9aa7b0
@@ -355,6 +403,8 @@ button.card:hover:not([disabled]) {
 .card h3 {
     margin: 0;
     font-family: 'Lexend';
+    font-size: 0.9rem;
+    font-weight: 600;
     line-height: 1.15;
     min-height: 30px;
     display: flex;
@@ -367,11 +417,17 @@ button.card:hover:not([disabled]) {
     border-radius: 8px;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg,#ffe680,#e0a800)
+    background:
+        linear-gradient(135deg,
+            rgba(var(--art-rgb, var(--accent-rgb)), 0.14),
+            rgba(var(--art-rgb, var(--accent-rgb)), 0.38)),
+        #f7f5ef;
+    box-shadow: inset 0 0 0 1px rgba(var(--art-rgb, var(--accent-rgb)), 0.22)
 }
 
 .ending .art {
-    background: linear-gradient(135deg,#dfe6ea,#8fa0aa)
+    background: linear-gradient(135deg, #eef2f4, #b6c3cc);
+    box-shadow: inset 0 0 0 1px rgba(120, 140, 155, 0.25)
 }
 
 .tag {
@@ -398,7 +454,7 @@ button.card:hover:not([disabled]) {
     flex: 1;
     height: 6px;
     border-radius: 3px;
-    background: var(--background);
+    background: rgba(255, 255, 255, 0.08);
     overflow: hidden
 }
 
@@ -458,7 +514,8 @@ button.card:hover:not([disabled]) {
     font-size: 0.75em;
     font-weight: 600;
     color: #1e1e1e;
-    background: rgba(255, 255, 255, 0.65)
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15)
 }
 
 .badge {
@@ -531,7 +588,8 @@ button.card:hover:not([disabled]) {
     z-index: 5;
     padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
     background: var(--background);
-    border-top: 1px solid var(--accent)
+    border-top: 1px solid var(--accent);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35)
 }
 
 .scrap-bar .row {
@@ -547,8 +605,9 @@ button.card:hover:not([disabled]) {
 .confirm-box {
     margin-bottom: 10px;
     padding: 14px;
-    border: 2px solid var(--accent);
-    border-radius: 12px
+    border: 2px solid #ff7a59;
+    border-radius: 12px;
+    background: rgba(255, 122, 89, 0.08)
 }
 
 .confirm-box .row {
@@ -589,6 +648,11 @@ button.card:hover:not([disabled]) {
     font: inherit;
     color: var(--text-color);
     background: var(--card)
+}
+
+.login-form input:focus-visible {
+    outline: 2px solid var(--text-color);
+    outline-offset: 2px
 }
 
 .login-form .row {

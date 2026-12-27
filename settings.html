@@ -13,7 +13,7 @@
 <body>
 	<header>
 		<h1>◈ Settings ◈</h1>
-		<p>Testing tools for your save. Changes are saved in this browser.</p>
+		<p id="settingsIntro">Your account and save settings.</p>
 	</header>
 
 	<div class="wrapper">
@@ -25,46 +25,48 @@
 		<p class="summary">Belt: <b id="settingBeltName"></b> · Tokens: <b id="settingTokens"></b> · Cards owned: <b
 				id="settingCards"></b></p>
 
-		<h2>Tokens</h2>
-		<div class="row">
-			<button class="button" onclick="addTokens(10)">+10 tokens</button>
-		</div>
-
-		<h2>Cards</h2>
-		<div class="row">
-			<button class="button" onclick="giveHolofoil()">✨ Give a Holofoil card</button>
-			<button class="button" onclick="giveHolofoilPack()">🎁 Give Holofoil pack (6 cards)</button>
-			<button class="button" onclick="giveAllCards()">🃏 Give all cards</button>
-		</div>
-
-		<h2>Belt</h2>
-		<div class="row">
-			<select id="settingsBelt" class="button" aria-label="Choose belt">
-				<option value="yellow">Yellow</option>
-				<option value="orange">Orange</option>
-				<option value="green">Green</option>
-				<option value="blue">Blue</option>
-				<option value="purple">Purple</option>
-				<option value="brown">Brown</option>
-				<option value="black">Black</option>
-			</select>
-			<button class="button" onclick="setBelt()">Set belt</button>
-		</div>
-
-		<h2>Reset</h2>
-		<details id="resetConfirm" class="reset-confirm">
-			<summary class="button">🗑️ Reset save</summary>
-			<div class="confirm-box">
-				<p>This deletes your whole save: cards, numbers, tokens, belt and deck. Are you sure?</p>
-				<div class="row">
-					<button class="button" onclick="resetSave()">Yes, reset everything</button>
-					<button class="button" onclick="cancelReset()">Cancel</button>
-				</div>
+		<div id="adminTools" hidden>
+			<h2>Tokens</h2>
+			<div class="row">
+				<button class="button" onclick="addTokens(10)">+10 tokens</button>
 			</div>
-		</details>
 
-		<h2 id="revealTitle" hidden></h2>
-		<div id="settingsReveal" class="grid"></div>
+			<h2>Cards</h2>
+			<div class="row">
+				<button class="button" onclick="giveHolofoil()">✨ Give a Holofoil card</button>
+				<button class="button" onclick="giveHolofoilPack()">🎁 Give Holofoil pack (6 cards)</button>
+				<button class="button" onclick="giveAllCards()">🃏 Give all cards</button>
+			</div>
+
+			<h2>Belt</h2>
+			<div class="row">
+				<select id="settingsBelt" class="button" aria-label="Choose belt">
+					<option value="yellow">Yellow</option>
+					<option value="orange">Orange</option>
+					<option value="green">Green</option>
+					<option value="blue">Blue</option>
+					<option value="purple">Purple</option>
+					<option value="brown">Brown</option>
+					<option value="black">Black</option>
+				</select>
+				<button class="button" onclick="setBelt()">Set belt</button>
+			</div>
+
+			<h2>Reset</h2>
+			<details id="resetConfirm" class="reset-confirm">
+				<summary class="button">🗑️ Reset save</summary>
+				<div class="confirm-box">
+					<p>This deletes your whole save: cards, numbers, tokens, belt and deck. Are you sure?</p>
+					<div class="row">
+						<button class="button" onclick="resetSave()">Yes, reset everything</button>
+						<button class="button" onclick="cancelReset()">Cancel</button>
+					</div>
+				</div>
+			</details>
+
+			<h2 id="revealTitle" hidden></h2>
+			<div id="settingsReveal" class="grid"></div>
+		</div>
 	</div>
 
 	<a class="back-button" href="index.html">← Back</a>

@@ -145,10 +145,10 @@ body.fight {
     aspect-ratio: 5/7;
     display: grid;
     place-items: center;
-    border: 4px solid #3b3b40;
-    border-radius: 12px;
+    border: 4px solid rgba(var(--accent-rgb), 0.45);
+    border-radius: 14px;
     background: linear-gradient(135deg, #34343a, #1b1b1f);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(var(--accent-rgb), 0.1);
     transform-origin: 50% -20%;
     transform: translateY(calc(-25% - var(--drop, 0px))) rotate(calc(var(--offset, 0) * -5deg))
 }
@@ -158,7 +158,7 @@ body.fight {
     aspect-ratio: 1;
     display: grid;
     place-items: center;
-    border: 2px solid rgba(255, 255, 255, 0.75);
+    border: 2px solid rgba(var(--accent-rgb), 0.7);
     border-radius: 50%
 }
 
@@ -246,7 +246,8 @@ body.fight {
     position: absolute;
     inset: 0 auto 0 0;
     width: 100%;
-    background: linear-gradient(90deg, var(--accent), #ff7a59);
+    background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.8), var(--accent));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     transition: width 0.5s
 }
 
@@ -374,7 +375,8 @@ body.fight {
     border: 2px solid var(--accent);
     border-radius: 14px;
     text-align: center;
-    background: var(--card)
+    background: var(--card);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(var(--accent-rgb), 0.15)
 }
 
 .result-box .row {

@@ -9,6 +9,7 @@ function showReveal(title, copies) {
 
 function settingsInit() {
     const save = getSave();
+    const admin = isAdmin();
 
     $("settingsMsg").textContent = store.get("jc_msg", "");
     store.set("jc_msg", "");
@@ -17,6 +18,10 @@ function settingsInit() {
     $("settingTokens").textContent = save.tokens;
     $("settingCards").textContent = save.copies.length;
     $("settingsBelt").value = save.belt;
+    $("adminTools").hidden = !admin;
+    $("settingsIntro").textContent = admin
+        ? "Testing tools for your save. Changes are saved on the server."
+        : "Your account and save settings.";
 
     sb.auth.getUser().then(({ data }) => {
         $("accountEmail").textContent = data.user ? data.user.email : "";
