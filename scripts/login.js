@@ -95,3 +95,21 @@ $("code").addEventListener("keydown", (event) => {
         confirmCode();
     }
 });
+
+// Log in (or sign up) with another account, like Discord or Google
+async function loginWith(provider) {
+    const { error } = await sb.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo: new URL("login.html", window.location.href).href }
+    });
+
+    if (error) {
+        loginMessage(error.message);
+    }
+}
+
+// Only show the providers that are turned on in server.js
+document.querySelectorAll("#providers .provider").forEach((button) => {
+    button.hidden = !ENABLED_PROVIDERS.includes(button.dataset.provider);
+});
+$("providers").hidden = ENABLED_PROVIDERS.length === 0;

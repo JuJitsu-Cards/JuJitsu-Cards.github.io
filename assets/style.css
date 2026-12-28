@@ -658,3 +658,16 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
 .login-form .row {
     justify-content: center
 }
+
+/* Settings: login methods */
+.identity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 420px;
+    margin: 6px auto;
+    padding: 8px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 10px
+}

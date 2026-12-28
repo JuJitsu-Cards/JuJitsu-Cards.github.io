@@ -8,6 +8,21 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// The login providers you have turned on in Supabase (Authentication → Providers).
+// Add a provider's id here once it works, and its button appears on the login page and in Settings.
+// ids: "discord", "facebook", "github", "gitlab", "google", "twitch", "twitter" (that is X)
+const ENABLED_PROVIDERS = ["discord"];
+
+const PROVIDER_NAMES = {
+    discord: "Discord",
+    facebook: "Facebook",
+    github: "GitHub",
+    gitlab: "GitLab",
+    google: "Google",
+    twitch: "Twitch",
+    twitter: "X"
+};
+
 // Your save, as the server last told us. The pages read it with getSave().
 let STATE = null;
 

@@ -29,6 +29,20 @@
 			</div>
 		</div>
 
+		<!-- Other ways to log in (only the ones turned on in server.js show up) -->
+		<div id="providers" class="login-form" hidden>
+			<p class="summary">Or continue with</p>
+			<div class="row">
+				<button class="button provider" data-provider="discord" onclick="loginWith('discord')" hidden>Discord</button>
+				<button class="button provider" data-provider="facebook" onclick="loginWith('facebook')" hidden>Facebook</button>
+				<button class="button provider" data-provider="github" onclick="loginWith('github')" hidden>GitHub</button>
+				<button class="button provider" data-provider="gitlab" onclick="loginWith('gitlab')" hidden>GitLab</button>
+				<button class="button provider" data-provider="google" onclick="loginWith('google')" hidden>Google</button>
+				<button class="button provider" data-provider="twitch" onclick="loginWith('twitch')" hidden>Twitch</button>
+				<button class="button provider" data-provider="twitter" onclick="loginWith('twitter')" hidden>X</button>
+			</div>
+		</div>
+
 		<!-- Shown after "Create account": the code that was sent to the email -->
 		<div id="codeBox" class="login-form" hidden>
 			<label for="code">We sent a code to <b id="codeEmail"></b>. Enter it here</label>

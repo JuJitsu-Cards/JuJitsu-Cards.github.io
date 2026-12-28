@@ -23,6 +23,8 @@ function settingsInit() {
         ? "Testing tools for your save. Changes are saved on the server."
         : "Your account and save settings.";
 
+    identitiesInit();
+
     sb.auth.getUser().then(({ data }) => {
         $("accountEmail").textContent = data.user ? data.user.email : "";
     });
@@ -112,6 +114,58 @@ async function resetSave() {
     if (result.ok) {
         $("settingsMsg").textContent = "Account reset. Your starter pack is waiting on the Packs page.";
     }
+}
+
+// ---------- Login methods ----------
+
+// Shows "Email and password" if you have it, and every provider that is turned on, with Link / Unlink
+async function identitiesInit() {
+    const list = $("identityList");
+    const { data, error } = await sb.auth.getUserIdentities();
+
+    if (error) {
+        list.textContent = error.message;
+        return;
+    }
+
+    const identities = data.identities;
+    const linked = (provider) => identities.some((identity) => identity.provider === provider);
+    const canUnlink = identities.length >= 2;
+    const rows = [];
+
+    if (linked("email")) {
+        rows.push(`<div class="identity-row"><span>Email and password</span><span>Linked</span></div>`);
+    }
+
+    ENABLED_PROVIDERS.forEach((provider) => {
+        const name = PROVIDER_NAMES[provider];
+
+        rows.push(linked(provider)
+            ? `<div class="identity-row"><span>${name}</span><button class="button" onclick="unlinkProvider('${provider}')" ${canUnlink ? "" : "disabled"}>Unlink</button></div>`
+            : `<div class="identity-row"><span>${name}</span><button class="button" onclick="linkProvider('${provider}')">Link</button></div>`);
+    });
+
+    list.innerHTML = rows.join("");
+}
+
+async function linkProvider(provider) {
+    const { error } = await sb.auth.linkIdentity({
+        provider,
+        options: { redirectTo: new URL("settings.html", window.location.href).href }
+    });
+
+    if (error) {
+        $("settingsMsg").textContent = error.message;
+    }
+}
+
+async function unlinkProvider(provider) {
+    const { data } = await sb.auth.getUserIdentities();
+    const identity = data.identities.find((item) => item.provider === provider);
+    const { error } = await sb.auth.unlinkIdentity(identity);
+
+    $("settingsMsg").textContent = error ? error.message : PROVIDER_NAMES[provider] + " was unlinked.";
+    identitiesInit();
 }
 
 if (!window.SPA) {
