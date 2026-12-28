@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 
 <head>
@@ -12,68 +12,160 @@
 
 <body>
 	<header>
-		<h1>◈ Settings ◈</h1>
-		<p id="settingsIntro">Your account and save settings.</p>
+		<h1>Settings</h1>
 	</header>
 
-	<div class="wrapper">
+	<div class="wrapper settings-page">
 		<p id="settingsMsg" class="message"></p>
-		<p class="summary">Logged in as <b id="accountEmail"></b></p>
-		<div class="row">
-			<button class="button" onclick="logout()">Log out</button>
-		</div>
 
-		<h2>Login methods</h2>
-		<p class="summary">Link other accounts to log in to this same account.</p>
-		<div id="identityList"></div>
-		<p class="summary">Belt: <b id="settingBeltName"></b> · Tokens: <b id="settingTokens"></b> · Cards owned: <b
-				id="settingCards"></b></p>
-
-		<div id="adminTools" hidden>
-			<h2>Tokens</h2>
-			<div class="row">
-				<button class="button" onclick="addTokens(10)">+10 tokens</button>
-			</div>
-
-			<h2>Cards</h2>
-			<div class="row">
-				<button class="button" onclick="giveHolofoil()">✨ Give a Holofoil card</button>
-				<button class="button" onclick="giveHolofoilPack()">🎁 Give Holofoil pack (6 cards)</button>
-				<button class="button" onclick="giveAllCards()">🃏 Give all cards</button>
-			</div>
-
-			<h2>Belt</h2>
-			<div class="row">
-				<select id="settingsBelt" class="button" aria-label="Choose belt">
-					<option value="yellow">Yellow</option>
-					<option value="orange">Orange</option>
-					<option value="green">Green</option>
-					<option value="blue">Blue</option>
-					<option value="purple">Purple</option>
-					<option value="brown">Brown</option>
-					<option value="black">Black</option>
-				</select>
-				<button class="button" onclick="setBelt()">Set belt</button>
-			</div>
-
-			<h2>Reset</h2>
-			<details id="resetConfirm" class="reset-confirm">
-				<summary class="button">🗑️ Reset save</summary>
-				<div class="confirm-box">
-					<p>This deletes your whole save: cards, numbers, tokens, belt and deck. Are you sure?</p>
-					<div class="row">
-						<button class="button" onclick="resetSave()">Yes, reset everything</button>
-						<button class="button" onclick="cancelReset()">Cancel</button>
+		<section class="settings-panel settings-hero">
+			<div class="settings-hero-main">
+				<div class="settings-hero-info">
+					<p class="eyebrow">Your account</p>
+					<p class="account-email" id="accountEmail"></p>
+					<div class="settings-hero-meta">
+						<span class="meta-pill"><span class="meta-pill-label">Belt</span><b
+								id="settingBeltName"></b></span>
 					</div>
 				</div>
-			</details>
+			</div>
+			<div class="settings-hero-actions">
+				<button class="button" onclick="logout()">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="18" width="18"
+						fill="currentColor" aria-hidden="true">
+						<path
+							d="M5 21q-.825 0-1.413-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2H5Zm11-4-1.375-1.45 2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5-5 5Z" />
+					</svg>
+					Log out
+				</button>
+			</div>
+		</section>
 
-			<h2 id="revealTitle" hidden></h2>
-			<div id="settingsReveal" class="grid"></div>
+		<div class="settings-stats">
+			<div class="meta-card">
+				<div>
+					<p class="meta-label">Belt</p>
+					<p class="meta-value" id="settingBeltStat"></p>
+				</div>
+			</div>
+			<div class="meta-card">
+				<div>
+					<p class="meta-label">Tokens</p>
+					<p class="meta-value" id="settingTokens"></p>
+				</div>
+			</div>
+			<div class="meta-card">
+				<div>
+					<p class="meta-label">Cards owned</p>
+					<p class="meta-value" id="settingCards"></p>
+				</div>
+			</div>
+		</div>
+
+		<section class="settings-panel">
+			<div class="panel-head">
+				<div>
+					<h2>Login methods</h2>
+					<p class="summary">Link other accounts so you can sign in the same way every time.</p>
+				</div>
+			</div>
+			<div id="identityList" class="identity-list"></div>
+		</section>
+
+		<div id="adminTools" hidden>
+			<section class="settings-panel dev-panel">
+				<div class="panel-head">
+					<div class="panel-head-icon dev">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20"
+							fill="currentColor" aria-hidden="true">
+							<path
+								d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z" />
+						</svg>
+					</div>
+					<div>
+						<div class="panel-title-row">
+							<h2>Dev tools</h2>
+							<span class="dev-badge">Admin</span>
+						</div>
+						<p class="summary">Testing tools for your save. Changes are saved on the server.</p>
+					</div>
+				</div>
+
+				<div class="dev-grid">
+					<div class="dev-card">
+						<p class="dev-card-title">Tokens</p>
+						<p class="summary">Add currency for testing packs and progression.</p>
+						<div class="row">
+							<button class="button" onclick="addTokens(10)">+10 tokens</button>
+						</div>
+					</div>
+
+					<div class="dev-card">
+						<p class="dev-card-title">Cards</p>
+						<p class="summary">Drop test cards into your collection.</p>
+						<div class="row">
+							<button class="button" onclick="giveHolofoil()">Give a Holofoil card</button>
+							<button class="button" onclick="giveHolofoilPack()">Give Holofoil pack (6 cards)</button>
+							<button class="button" onclick="giveAllCards()">Give all cards</button>
+						</div>
+					</div>
+
+					<div class="dev-card">
+						<p class="dev-card-title">Belt</p>
+						<p class="summary">Switch your current belt instantly.</p>
+						<div class="row">
+							<select id="settingsBelt" class="button" aria-label="Choose belt">
+								<option value="yellow">Yellow</option>
+								<option value="orange">Orange</option>
+								<option value="green">Green</option>
+								<option value="blue">Blue</option>
+								<option value="purple">Purple</option>
+								<option value="brown">Brown</option>
+								<option value="black">Black</option>
+							</select>
+							<button class="button" onclick="setBelt()">Set belt</button>
+						</div>
+					</div>
+
+					<div class="dev-card danger-card">
+						<p class="dev-card-title">Danger zone</p>
+						<p class="summary">Wipe the save and start fresh.</p>
+						<details id="resetConfirm" class="reset-confirm">
+							<summary class="button danger-button">Reset save</summary>
+							<div class="confirm-box">
+								<p>This deletes your whole save: cards, numbers, tokens, belt and deck. Are you sure?
+								</p>
+								<div class="row">
+									<button class="button danger-button-solid" onclick="resetSave()">Yes, reset
+										everything</button>
+									<button class="button" onclick="cancelReset()">Cancel</button>
+								</div>
+							</div>
+						</details>
+					</div>
+				</div>
+			</section>
+
+			<section class="settings-panel reveal-panel">
+				<div class="panel-head">
+					<div class="panel-head-icon">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20"
+							fill="currentColor" aria-hidden="true">
+							<path
+								d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5Z" />
+						</svg>
+					</div>
+					<div>
+						<h2 id="revealTitle">Latest drop</h2>
+						<p class="summary" id="revealHint">Cards you generate with dev tools will appear here.</p>
+					</div>
+				</div>
+				<div id="settingsReveal" class="grid reveal-grid"></div>
+			</section>
 		</div>
 	</div>
 
-	<a class="back-button" href="index.html">← Back</a>
+	<a class="back-button" href="index.html">&larr; Back</a>
 
 	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
 	<script src="scripts/data.js"></script>

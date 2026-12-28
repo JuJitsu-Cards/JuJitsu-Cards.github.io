@@ -168,7 +168,7 @@ body.home header::after {
     padding-bottom: 6px;
     font-size: 1rem;
     color: var(--text-color);
-    border-bottom: 1px solid rgba(var(--accent-rgb), 0.18)
+    border-bottom: 1px solid var(--accent)
 }
 
 .belt-section .summary {
@@ -670,4 +670,350 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     padding: 8px 12px;
     border: 1px solid var(--accent);
     border-radius: 10px
+}
+
+/* Settings page */
+.settings-page {
+    max-width: 1040px;
+}
+
+.settings-panel {
+    position: relative;
+    margin: 0 0 18px;
+    padding: 22px;
+    border: 1px solid var(--accent);
+    border-radius: 18px;
+    background: var(--card);
+    overflow: hidden;
+}
+
+.settings-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    background: var(--card);
+}
+
+.settings-hero-main {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.settings-hero-info {
+    min-width: 0;
+}
+
+.eyebrow {
+    color: var(--accent);
+}
+
+.account-email {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-color);
+    word-break: break-word;
+}
+
+.settings-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--accent);
+    color: var(--text-color);
+    font-size: 0.82rem;
+}
+
+.meta-pill-label {
+    color: var(--second-text-color);
+    font-weight: 500;
+}
+
+.meta-pill b {
+    font-weight: 600;
+}
+
+.settings-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+.settings-hero-actions .button svg {
+    flex: 0 0 auto;
+}
+
+.settings-stats {
+    display: flex;
+    gap: 14px;
+    margin: 0 0 18px;
+    width: 100%;
+}
+
+.meta-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    background: rgba(28, 28, 28, 0.88);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.meta-label {
+    margin: 0 0 4px;
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--second-text-color);
+}
+
+.meta-value {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text-color);
+    line-height: 1.1;
+}
+
+.panel-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.panel-head-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.1);
+    border: 1px solid var(--accent);
+}
+
+.panel-head h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.panel-head .summary {
+    margin: 4px 0 0;
+}
+
+.panel-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dev-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--background);
+    background: var(--accent);
+}
+
+.identity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.identity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    max-width: none;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.02);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+.identity-row:hover {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.05);
+}
+
+.identity-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.identity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    color: var(--text-color);
+    background: rgba(var(--accent-rgb), 0.1);
+    border: 1px solid var(--accent);
+}
+
+.provider-letter {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.identity-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.identity-name {
+    color: var(--text-color);
+    font-weight: 600;
+}
+
+.identity-status {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--second-text-color);
+}
+
+.identity-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #777;
+    box-shadow: 0 0 0 3px rgba(119, 119, 119, 0.12);
+}
+
+.identity-status.linked {
+    color: #9be3a0;
+}
+
+.identity-status.linked::before {
+    background: var(--good);
+    box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.14);
+}
+
+.identity-action {
+    min-width: 96px;
+}
+
+.dev-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dev-card {
+    padding: 18px;
+    border: 1px solid rgba(var(--accent-rgb), 0.12);
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.dev-card .row {
+    margin: 14px 0 0;
+}
+
+.dev-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.dev-card .summary {
+    margin: 6px 0 0;
+}
+
+.danger-card {
+    border-color: rgba(255, 122, 89, 0.22);
+    background: linear-gradient(180deg, rgba(255, 122, 89, 0.06), rgba(0, 0, 0, 0.16));
+}
+
+.danger-card .dev-card-title {
+    color: #ffb3a2;
+}
+
+.danger-button {
+    border-color: rgba(255, 122, 89, 0.55);
+    color: #ffb3a2;
+}
+
+.danger-button:hover:not([disabled]) {
+    box-shadow: 0 4px 12px rgba(255, 122, 89, 0.12);
+}
+
+.danger-button-solid {
+    border-color: #ff7a59;
+    background: rgba(255, 122, 89, 0.14);
+    color: #ffd3ca;
+}
+
+.danger-button-solid:hover:not([disabled]) {
+    box-shadow: 0 4px 12px rgba(255, 122, 89, 0.18);
+}
+
+.reveal-panel .panel-head {
+    margin-bottom: 14px;
+}
+
+.reveal-grid:not(:empty) {
+    margin-top: 6px;
+}
+
+.reveal-grid:empty::before {
+    content: "No cards revealed yet. Use a dev tool above to generate some.";
+    display: block;
+    padding: 24px 18px;
+    border: 1px dashed rgba(var(--accent-rgb), 0.2);
+    border-radius: 14px;
+    color: var(--second-text-color);
+    background: rgba(255, 255, 255, 0.015);
+    text-align: center;
+}
+
+.identity-fixed {
+    min-width: 96px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--second-text-color);
 }
