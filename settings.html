@@ -16,7 +16,12 @@
 	</header>
 
 	<div class="wrapper settings-page">
-		<p id="settingsMsg" class="message"></p>
+		<div id="settingsMsg" class="message" role="status">
+			<span id="settingsMsgText"></span>
+			<button class="message-close" type="button" onclick="hideSettingsMsg()" aria-label="Dismiss message">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="16" width="16" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+			</button>
+		</div>
 
 		<section class="settings-panel settings-hero">
 			<div class="settings-hero-main">
@@ -75,13 +80,6 @@
 		<div id="adminTools" hidden>
 			<section class="settings-panel dev-panel">
 				<div class="panel-head">
-					<div class="panel-head-icon dev">
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20"
-							fill="currentColor" aria-hidden="true">
-							<path
-								d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4Z" />
-						</svg>
-					</div>
 					<div>
 						<div class="panel-title-row">
 							<h2>Dev tools</h2>
@@ -104,8 +102,9 @@
 						<p class="dev-card-title">Cards</p>
 						<p class="summary">Drop test cards into your collection.</p>
 						<div class="row">
-							<button class="button" onclick="giveHolofoil()">Give a Holofoil card</button>
-							<button class="button" onclick="giveHolofoilPack()">Give Holofoil pack (6 cards)</button>
+							<button class="button" onclick="giveCardVersion('holographic')">Give holo</button>
+							<button class="button" onclick="giveCardVersion('foil')">Give foil</button>
+							<button class="button" onclick="giveCardVersion('holofoil')">Give holofoil</button>
 							<button class="button" onclick="giveAllCards()">Give all cards</button>
 						</div>
 					</div>
@@ -124,6 +123,14 @@
 								<option value="black">Black</option>
 							</select>
 							<button class="button" onclick="setBelt()">Set belt</button>
+						</div>
+					</div>
+
+					<div class="dev-card">
+						<p class="dev-card-title">Message</p>
+						<p class="summary">Preview the message toast.</p>
+						<div class="row">
+							<button class="button" onclick="testSettingsMsg()">Show example message</button>
 						</div>
 					</div>
 
@@ -148,13 +155,6 @@
 
 			<section class="settings-panel reveal-panel">
 				<div class="panel-head">
-					<div class="panel-head-icon">
-						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20"
-							fill="currentColor" aria-hidden="true">
-							<path
-								d="m12 17.27 4.15 2.51c.76.46 1.69-.22 1.49-1.08l-1.1-4.72 3.67-3.18c.67-.58.31-1.68-.57-1.75l-4.83-.41-1.89-4.46c-.34-.81-1.5-.81-1.84 0L9.19 8.63l-4.83.41c-.88.07-1.24 1.17-.57 1.75l3.67 3.18-1.1 4.72c-.2.86.73 1.54 1.49 1.08l4.15-2.5Z" />
-						</svg>
-					</div>
 					<div>
 						<h2 id="revealTitle">Latest drop</h2>
 						<p class="summary" id="revealHint">Cards you generate with dev tools will appear here.</p>

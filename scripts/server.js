@@ -10,7 +10,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // The login providers you have turned on in Supabase (Authentication → Providers).
 // Add a provider's id here once it works, and its button appears on the login page and in Settings.
-// ids: "discord", "facebook", "github", "gitlab", "google", "twitch", "twitter" (that is X)
+// ids: "discord", "facebook", "github", "gitlab", "google", "twitch", "x"
 const ENABLED_PROVIDERS = ["discord"];
 
 const PROVIDER_NAMES = {
@@ -20,7 +20,7 @@ const PROVIDER_NAMES = {
     gitlab: "GitLab",
     google: "Google",
     twitch: "Twitch",
-    twitter: "X"
+    x: "X"
 };
 
 // Your save, as the server last told us. The pages read it with getSave().
@@ -39,25 +39,15 @@ async function rpc(name, args) {
 // Deck changes are sent one after another, so the last one always wins
 let deckSaveChain = Promise.resolve();
 
+// Asks the server whether this account is an admin. The server decides, using the is_admin column
+// of your profile. (The profiles table itself is locked, so the site cannot read it directly.)
 async function loadAdminFlag() {
     if (!STATE || typeof STATE.is_admin === "boolean") return;
 
-    const { data } = await sb.auth.getUser();
-    if (!data.user) return;
-
-    if (data.user.app_metadata?.is_admin === true || data.user.user_metadata?.is_admin === true) {
-        STATE.is_admin = true;
-        return;
-    }
-
-    const { data: profile, error } = await sb
-        .from("profiles")
-        .select("is_admin")
-        .eq("id", data.user.id)
-        .maybeSingle();
-
-    if (!error && profile) {
-        STATE.is_admin = profile.is_admin === true;
+    try {
+        STATE.is_admin = (await rpc("is_admin")) === true;
+    } catch (error) {
+        STATE.is_admin = false;
     }
 }
 

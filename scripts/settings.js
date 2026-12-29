@@ -1,4 +1,20 @@
-﻿function showReveal(title, copies) {
+﻿function setSettingsMsg(text) {
+    const box = $("settingsMsg");
+    $("settingsMsgText").textContent = text || "";
+    box.hidden = !text;
+}
+
+function hideSettingsMsg() {
+    setSettingsMsg("");
+}
+
+const EXAMPLE_MESSAGE = "You have been a bit silly with your tokens. Please be more careful.";
+
+function testSettingsMsg() {
+    setSettingsMsg(EXAMPLE_MESSAGE);
+}
+
+function showReveal(title, copies) {
     $("revealTitle").textContent = title;
     const hint = $("revealHint");
     if (hint) {
@@ -14,7 +30,7 @@ function settingsInit() {
     const save = getSave();
     const admin = isAdmin();
 
-    $("settingsMsg").textContent = store.get("jc_msg", "");
+    setSettingsMsg(store.get("jc_msg", ""));
     store.set("jc_msg", "");
 
     $("settingBeltName").textContent = beltName(save.belt);
@@ -47,9 +63,9 @@ async function devAction(name, args) {
         settingsInit();
         return { ok: true, data };
     } catch (error) {
-        $("settingsMsg").textContent = error.message.includes("Admin only")
+        setSettingsMsg(error.message.includes("Admin only")
             ? "The testing tools only work for an admin account."
-            : error.message;
+            : error.message);
         return { ok: false };
     }
 }
@@ -71,29 +87,12 @@ function addTokens(amount) {
     devAction("dev_add_tokens", { p_amount: amount });
 }
 
-async function giveHolofoil() {
+async function giveCardVersion(version) {
     const picked = rnd(O.filter((item) => item.belt === getSave().belt));
-    const result = await devAction("dev_give_cards", { p_card_ids: [picked.id], p_versions: ["holofoil"] });
+    const result = await devAction("dev_give_cards", { p_card_ids: [picked.id], p_versions: [version] });
 
     if (result.ok) {
-        showReveal("Your Holofoil card", result.data);
-    }
-}
-
-async function giveHolofoilPack() {
-    const belt = getSave().belt;
-    const kinds = Array.from({ length: 6 }, (_, index) => (index === 0 || Math.random() < 0.25 ? "e" : "o"));
-    const ids = kinds.map((kind) => rnd((kind === "o" ? O : E).filter((item) => item.belt === belt)).id);
-    const versions = ids.map(() => rollVersionLocal());
-
-    if (!versions.includes("holofoil")) {
-        versions[Math.floor(Math.random() * versions.length)] = "holofoil";
-    }
-
-    const result = await devAction("dev_give_cards", { p_card_ids: ids, p_versions: versions });
-
-    if (result.ok) {
-        showReveal("Your Holofoil pack", result.data);
+        showReveal("Your " + VERSION_LABEL[version] + " card", result.data);
     }
 }
 
@@ -102,7 +101,7 @@ async function giveAllCards() {
     const result = await devAction("dev_give_cards", { p_card_ids: ids, p_versions: ids.map(rollVersionLocal) });
 
     if (result.ok) {
-        $("settingsMsg").textContent = `Added ${result.data.length} cards (one copy of every card).`;
+        setSettingsMsg(`Added ${result.data.length} cards (one copy of every card).`);
         $("revealHint").hidden = false;
     }
 }
@@ -121,7 +120,7 @@ async function resetSave() {
     const result = await devAction("dev_reset");
 
     if (result.ok) {
-        $("settingsMsg").textContent = "Account reset. Your starter pack is waiting on the Packs page.";
+        setSettingsMsg("Account reset. Your starter pack is waiting on the Packs page.");
     }
 }
 
@@ -196,7 +195,7 @@ async function linkProvider(provider) {
     });
 
     if (error) {
-        $("settingsMsg").textContent = error.message;
+        setSettingsMsg(error.message);
     }
 }
 
@@ -205,7 +204,7 @@ async function unlinkProvider(provider) {
     const identity = data.identities.find((item) => item.provider === provider);
     const { error } = await sb.auth.unlinkIdentity(identity);
 
-    $("settingsMsg").textContent = error ? error.message : PROVIDER_NAMES[provider] + " was unlinked.";
+    setSettingsMsg(error ? error.message : PROVIDER_NAMES[provider] + " was unlinked.");
     identitiesInit();
 }
 

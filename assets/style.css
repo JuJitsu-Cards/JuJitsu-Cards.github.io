@@ -677,6 +677,42 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     max-width: 1040px;
 }
 
+#settingsMsg {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    z-index: 110;
+    display: flex;
+    gap: 12px;
+    max-width: min(360px, calc(100% - 40px));
+    border: 1px solid var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+#settingsMsg[hidden] {
+    display: none;
+}
+
+.message-close {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--second-text-color);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.message-close:hover {
+    color: var(--text-color);
+    background: rgba(255, 255, 255, 0.08);
+}
+
 .settings-panel {
     position: relative;
     margin: 0 0 18px;
@@ -799,18 +835,6 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     align-items: flex-start;
     gap: 14px;
     margin-bottom: 16px;
-}
-
-.panel-head-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    flex: 0 0 auto;
-    color: var(--accent);
-    background: rgba(var(--accent-rgb), 0.1);
-    border: 1px solid var(--accent);
 }
 
 .panel-head h2 {
@@ -943,7 +967,7 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
 
 .dev-card {
     padding: 18px;
-    border: 1px solid rgba(var(--accent-rgb), 0.12);
+    border: 1px solid var(--accent);
     border-radius: 14px;
     background: rgba(0, 0, 0, 0.16);
 }
@@ -964,7 +988,7 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
 }
 
 .danger-card {
-    border-color: rgba(255, 122, 89, 0.22);
+    border-color: #ff7a59;
     background: linear-gradient(180deg, rgba(255, 122, 89, 0.06), rgba(0, 0, 0, 0.16));
 }
 
