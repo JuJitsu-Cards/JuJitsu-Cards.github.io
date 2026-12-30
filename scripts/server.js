@@ -11,7 +11,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // The login providers you have turned on in Supabase (Authentication → Providers).
 // Add a provider's id here once it works, and its button appears on the login page and in Settings.
 // ids: "discord", "github", "gitlab", "google", "twitch", "x"
-const ENABLED_PROVIDERS = ["discord", "github", "gitlab"];
+const ENABLED_PROVIDERS = ["discord", "github", "gitlab", "google"];
 
 const PROVIDER_NAMES = {
     discord: "Discord",
