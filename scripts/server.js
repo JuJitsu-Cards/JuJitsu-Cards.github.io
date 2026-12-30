@@ -10,8 +10,8 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // The login providers you have turned on in Supabase (Authentication → Providers).
 // Add a provider's id here once it works, and its button appears on the login page and in Settings.
-// ids: "discord", "facebook", "github", "gitlab", "google", "twitch", "x"
-const ENABLED_PROVIDERS = ["discord"];
+// ids: "discord", "github", "gitlab", "google", "twitch", "x"
+const ENABLED_PROVIDERS = ["discord", "github", "gitlab"];
 
 const PROVIDER_NAMES = {
     discord: "Discord",
@@ -93,6 +93,15 @@ async function startPage(init) {
 
     if (!data.session) {
         window.location.href = "login.html";
+        return;
+    }
+
+    // The saved login can belong to an account that was deleted (for example while testing).
+    // getUser asks the server, so we notice and log out instead of showing an error.
+    const { error: userError } = await sb.auth.getUser();
+
+    if (userError) {
+        await logout();
         return;
     }
 
