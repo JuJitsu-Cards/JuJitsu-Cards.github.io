@@ -608,7 +608,7 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
 .confirm-box {
     margin-bottom: 10px;
     padding: 14px;
-    border: 2px solid #ff7a59;
+    border: 1px solid #ff7a59;
     border-radius: 12px;
     background: rgba(255, 122, 89, 0.08)
 }
@@ -888,7 +888,6 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     padding: 18px;
     border: 1px solid var(--accent);
     border-radius: 16px;
-    background: rgba(28, 28, 28, 0.88);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
     flex: 1 1 0;
     min-width: 0;
@@ -962,13 +961,7 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     padding: 14px 16px;
     border: 1px solid var(--accent);
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.02);
     transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
-}
-
-.identity-row:hover {
-    border-color: var(--accent);
-    background: rgba(var(--accent-rgb), 0.05);
 }
 
 .identity-main {
@@ -1050,7 +1043,6 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     padding: 18px;
     border: 1px solid var(--accent);
     border-radius: 14px;
-    background: rgba(0, 0, 0, 0.16);
 }
 
 .dev-card .row {
@@ -1070,7 +1062,7 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
 
 .danger-card {
     border-color: #ff7a59;
-    background: linear-gradient(180deg, rgba(255, 122, 89, 0.06), rgba(0, 0, 0, 0.16));
+    background: linear-gradient(180deg, rgba(255, 122, 89, 0.20), rgba(0, 0, 0, 0.16));
 }
 
 .danger-card .dev-card-title {
@@ -1082,18 +1074,9 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     color: #ffb3a2;
 }
 
-.danger-button:hover:not([disabled]) {
-    box-shadow: 0 4px 12px rgba(255, 122, 89, 0.12);
-}
-
 .danger-button-solid {
     border-color: #ff7a59;
-    background: rgba(255, 122, 89, 0.14);
     color: #ffd3ca;
-}
-
-.danger-button-solid:hover:not([disabled]) {
-    box-shadow: 0 4px 12px rgba(255, 122, 89, 0.18);
 }
 
 .reveal-panel .panel-head {
