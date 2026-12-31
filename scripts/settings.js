@@ -32,9 +32,12 @@ function settingsInit() {
     $("settingCards").textContent = save.copies.length;
     $("settingsBelt").value = save.belt;
     $("adminTools").hidden = !admin;
-    $("settingsIntro").textContent = admin
-        ? "Your account, your save, and a few extra tools."
-        : "Your account and save settings.";
+    const intro = $("settingsIntro");
+    if (intro) {
+        intro.textContent = admin
+            ? "Your account, your save, and a few extra tools."
+            : "Your account and save settings.";
+    }
 
     identitiesInit();
 
