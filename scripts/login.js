@@ -4,15 +4,25 @@ function loginMessage(text) {
     setPageMsg("loginMsg", text);
 }
 
+let pendingCodeEmail = "";
+
 function loginDetails() {
     return { email: $("email").value.trim(), password: $("password").value };
 }
 
-// Shows the box where you type the code from your email
+// Swaps the login form for the code form
 function showCodeBox(email) {
+    pendingCodeEmail = email;
     $("codeEmail").textContent = email;
+    $("authForm").hidden = true;
     $("codeBox").hidden = false;
     $("code").focus();
+}
+
+function showEmailForm() {
+    $("codeBox").hidden = true;
+    $("authForm").hidden = false;
+    $("email").focus();
 }
 
 async function logIn() {
@@ -49,11 +59,11 @@ async function signUp() {
     }
 
     showCodeBox(loginDetails().email);
-    loginMessage("Account created. We sent a code to your email. If no code arrives, this email may already have an account: try Log in.");
+    loginMessage("The account is now pending confirmation. We sent a code to your email. If no code arrives, check the spam folder or try logging in.");
 }
 
 async function confirmCode() {
-    const email = loginDetails().email;
+    const email = loginDetails().email || pendingCodeEmail;
     const token = $("code").value.trim();
 
     // The code of a new account is a "signup" code. Some projects send it as an "email" code.
@@ -72,7 +82,7 @@ async function confirmCode() {
 }
 
 async function resendCode() {
-    const { error } = await sb.auth.resend({ type: "signup", email: loginDetails().email });
+    const { error } = await sb.auth.resend({ type: "signup", email: loginDetails().email || pendingCodeEmail });
 
     loginMessage(error ? error.message : "We sent you a new code.");
 }
@@ -108,8 +118,13 @@ async function loginWith(provider) {
     }
 }
 
-// Only show the providers that are turned on in server.js
+// Only show the providers that are turned on in server.js, with their icon
 document.querySelectorAll("#providers .provider").forEach((button) => {
-    button.hidden = !ENABLED_PROVIDERS.includes(button.dataset.provider);
+    const provider = button.dataset.provider;
+    button.hidden = !ENABLED_PROVIDERS.includes(provider);
+    const icon = providerIcon(provider);
+    if (icon.startsWith("<svg")) {
+        button.insertAdjacentHTML("afterbegin", icon);
+    }
 });
 $("providers").hidden = ENABLED_PROVIDERS.length === 0;
