@@ -131,7 +131,7 @@ body.fight {
     transform: translateY(calc(30% + var(--drop, 0px))) rotate(calc(var(--offset, 0) * 6deg))
 }
 
-.player-hand.raised .card {
+.player-hand:has(.card.ending) .card {
     transform: translateY(calc(6% + var(--drop, 0px))) rotate(calc(var(--offset, 0) * 6deg))
 }
 
@@ -302,6 +302,10 @@ body.fight {
     color: var(--text-color)
 }
 
+.play-table:not(:has(.ending-slot)) #tableButtons {
+    display: none
+}
+
 .table-cards {
     --card-width: 150px;
     display: flex;
@@ -321,16 +325,6 @@ body.fight {
     border: 3px dashed var(--second-text-color);
     border-radius: 12px;
     color: var(--second-text-color)
-}
-
-@media (max-height: 800px) {
-    .table-cards {
-        --card-width: 105px
-    }
-
-    .ending-slot {
-        width: 105px
-    }
 }
 
 /* Bottom right: the battle log */
@@ -364,10 +358,19 @@ body.fight {
 .result-overlay {
     position: fixed;
     inset: 0;
-    z-index: 30;
-    display: grid;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
     place-items: center;
-    background: rgba(0, 0, 0, 0.6)
+    overflow: auto;
+    background: transparent;
+    color: var(--text-color)
+}
+
+.result-overlay[open] {
+    display: grid
 }
 
 .result-box {

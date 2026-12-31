@@ -11,16 +11,37 @@
 </head>
 
 <body>
+	<template id="card-template">
+		<button type="button" class="card">
+			<h3></h3>
+			<div class="art">
+				<img class="art-image" alt="">
+				<span class="serial" hidden></span>
+				<span class="badge" hidden></span>
+			</div>
+			<div class="tag"></div>
+			<div class="stat" data-stat="EFF"><span>EFF</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="stat" data-stat="STY"><span>STY</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="stat" data-stat="IMP"><span>IMP</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="tag note" hidden></div>
+		</button>
+	</template>
+
 	<header>
 		<h1>◈ Packs ◈</h1>
 		<p>Open your daily pack, buy packs with tokens, and move up a belt.</p>
 	</header>
 
 	<div class="wrapper">
-		<div id="packMsg" class="message page-message" role="status" hidden>
+		<div id="packMsg" class="message page-message" popover="manual" role="status">
 			<span class="message-text"></span>
-			<button class="message-close" type="button" onclick="hidePageMsg('packMsg')" aria-label="Dismiss message">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="16" width="16" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+			<button class="message-close" type="button" popovertarget="packMsg" popovertargetaction="hide"
+				aria-label="Dismiss message">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="16" width="16" fill="currentColor"
+					aria-hidden="true">
+					<path
+						d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+				</svg>
 			</button>
 		</div>
 		<p class="summary">Belt: <b id="beltName"></b> · Tokens: <b id="tokenCount">0</b> · Cards owned: <b

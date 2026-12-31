@@ -7,7 +7,7 @@ function playInit() {
 
     if (deckCopies(save, "deck").length < 5) {
         store.set("jc_msg", "Pick your deck first: 5 openers (and your endings), or press Random or Strongest.");
-        go("deck");
+        location.href = "deck.html";
         return;
     }
 
@@ -228,10 +228,7 @@ function currentStep() {
 }
 
 // Position of a card in a fan: -2 ... +2 around the middle card
-function fanStyle(index, count) {
-    const offset = index - (count - 1) / 2;
-    return `style="--offset:${offset}"`;
-}
+const fanOffset = (index, count) => index - (count - 1) / 2;
 
 // Restarts the little "-24" animation next to a health bar
 function popDamage(playerIndex, text) {
@@ -268,80 +265,81 @@ function renderPlayers() {
 
 function renderOpponentHand() {
     const count = G.decks[1].o.length;
+    const tpl = $("card-back-template").content;
 
-    $("opponentHand").innerHTML = Array.from({ length: count }, (_, index) => {
-        return `
-            <div class="card-back" ${fanStyle(index, count)}>
-                <div class="card-back-logo"><img src="assets/logos/logo-transparent.png"></div>
-            </div>
-        `;
-    }).join("");
+    $("opponentHand").replaceChildren(...Array.from({ length: count }, (_, index) => {
+        const node = tpl.firstElementChild.cloneNode(true);
+        node.style.setProperty("--offset", fanOffset(index, count));
+        return node;
+    }));
 }
 
 function renderPlayerHand(step) {
     const hand = $("playerHand");
     const deck = G.decks[0];
 
-    // While choosing an ending the hand is raised so the cards can be read
-    hand.classList.toggle("raised", step === "ending");
-
     if (step === "over") {
-        hand.innerHTML = "";
+        hand.replaceChildren();
         return;
     }
 
     if (step === "ending") {
-        hand.innerHTML = deck.e.map((ending, index) => {
+        hand.replaceChildren(...deck.e.map((ending, index) => {
             const reason = bad(G.pick, ending);
-            const attr = `${reason ? "disabled" : ""} onclick="en(${index})" ${fanStyle(index, deck.e.length)}`;
-
-            return card(ending, "e", { tag: "button", attr: attr, note: reason });
-        }).join("");
+            const node = card(ending, "e", {
+                onclick: reason ? "" : `en(${index})`,
+                note: reason,
+                offset: fanOffset(index, deck.e.length)
+            });
+            node.disabled = Boolean(reason);
+            return node;
+        }));
         return;
     }
 
     // Your openers. You can only click them on your own turn
     const clickable = step === "opener";
 
-    hand.innerHTML = deck.o.map((opener, index) => {
-        const click = clickable ? `onclick="pk(${index})"` : "";
-        return card(opener, "o", {
-            tag: clickable ? "button" : "div",
-            attr: `${click} ${fanStyle(index, deck.o.length)}`
-        });
-    }).join("");
+    hand.replaceChildren(...deck.o.map((opener, index) => card(opener, "o", {
+        tag: clickable ? "button" : "div",
+        onclick: clickable ? `pk(${index})` : "",
+        offset: fanOffset(index, deck.o.length)
+    })));
 }
 
 function renderTable(step) {
-    let cards = "";
+    const table = $("tableCards");
     let text = "";
 
     if (step === "ending") {
-        cards = card(G.pick, "o") + `<div class="ending-slot">Ending</div>`;
+        const slot = document.createElement("div");
+        slot.className = "ending-slot";
+        slot.textContent = "Ending";
+        table.replaceChildren(card(G.pick, "o"), slot);
         text = "Choose an ending below, or play the opener alone";
+        $("aloneBtn").disabled = G.decks[0].e.some((ending) => !bad(G.pick, ending));
     } else if (G.lastMove) {
-        cards = card(G.lastMove.opener, "o");
-        cards += G.lastMove.ending ? card(G.lastMove.ending, "e") : "";
+        const nodes = [card(G.lastMove.opener, "o")];
+        if (G.lastMove.ending) nodes.push(card(G.lastMove.ending, "e"));
+        table.replaceChildren(...nodes);
         text = G.lastMove.text;
     } else {
+        table.replaceChildren();
         text = G.coinText;
     }
 
-    $("tableCards").innerHTML = cards;
     $("tableText").textContent = text;
-    $("tableButtons").hidden = step !== "ending";
-
-    if (step === "ending") {
-        // You may only play the opener alone when no ending fits
-        $("aloneBtn").disabled = G.decks[0].e.some((ending) => !bad(G.pick, ending));
-    }
 }
 
 function renderLog() {
     const log = $("log");
 
     // G.log has the newest entry first, a chat shows the newest at the bottom
-    log.innerHTML = [...G.log].reverse().map((entry) => `<div>${entry}</div>`).join("");
+    log.replaceChildren(...[...G.log].reverse().map((entry) => {
+        const div = document.createElement("div");
+        div.textContent = entry;
+        return div;
+    }));
     log.scrollTop = log.scrollHeight;
 }
 
@@ -355,10 +353,13 @@ function render() {
     renderTable(step);
     renderLog();
 
-    $("result").hidden = step !== "over";
+    const result = $("result");
     $("resText").textContent = G.res;
+    if (step === "over") {
+        if (!result.open) result.showModal();
+    } else if (result.open) {
+        result.close();
+    }
 }
 
-if (!window.SPA) {
-    startPage(playInit);
-}
+startPage(playInit);

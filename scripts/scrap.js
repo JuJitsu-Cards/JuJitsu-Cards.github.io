@@ -2,31 +2,17 @@
 
 const selectedSerials = new Set();
 
-function beltLabel(belt) {
-    return typeof beltName === "function" ? beltName(belt) : belt;
-}
-
 function scrapCardHtml(copy) {
     return card(copyView(copy), kindOf(copy), {
         tag: "button",
-        attr: `onclick="toggleScrap(${copy.serial})" data-serial="${copy.serial}"`
+        onclick: `toggleScrap(${copy.serial})`
     });
 }
 
 function syncCardBadge(node, inDeck) {
-    const art = node.querySelector(".art");
-    let badge = art.querySelector(".badge");
-
-    if (inDeck) {
-        if (!badge) {
-            badge = document.createElement("span");
-            badge.className = "badge";
-            art.appendChild(badge);
-        }
-        badge.textContent = "In deck";
-    } else if (badge) {
-        badge.remove();
-    }
+    const badge = node.querySelector(".badge");
+    badge.hidden = !inDeck;
+    badge.textContent = "In deck";
 }
 
 function selectedCopies(save) {
@@ -42,7 +28,6 @@ function scrapStatus(save) {
         : "Tap the cards you want to scrap.";
     $("scrapButton").disabled = chosen.length === 0;
     $("scrapDuplicatesButton").disabled = extraCopies(save).length === 0;
-    $("scrapConfirm").hidden = true;
 }
 
 function syncScrapSelection() {
@@ -77,7 +62,7 @@ function scrapInit() {
         },
         ...BELTS.map((belt) => ({
             id: `scrap-${belt}`,
-            title: beltLabel(belt),
+            title: beltName(belt),
             empty: "You don't own any cards of this belt yet.",
             copies: save.copies
                 .filter((copy) => cardOf(copy).belt === belt)
@@ -95,7 +80,6 @@ function scrapInit() {
         }
     );
     scrapStatus(save);
-    refreshScrapSearch();
 }
 
 function toggleScrap(serial) {
@@ -128,17 +112,6 @@ function askScrapDuplicates() {
     askScrap();
 }
 
-let scrapQuery = "";
-
-const refreshScrapSearch = () => applyCardSearch("scrapCards", scrapQuery);
-
-function initScrapSearch() {
-    $("scrapSearch").addEventListener("input", (event) => {
-        scrapQuery = event.target.value;
-        refreshScrapSearch();
-    });
-}
-
 // Asks "are you sure?" first, because a scrapped card and its number are gone for good
 function askScrap() {
     const save = getSave();
@@ -165,11 +138,7 @@ function askScrap() {
     }
 
     $("confirmText").textContent = text;
-    $("scrapConfirm").hidden = false;
-}
-
-function cancelScrap() {
-    $("scrapConfirm").hidden = true;
+    $("scrapConfirm").showModal();
 }
 
 async function confirmScrap() {
@@ -188,8 +157,6 @@ async function confirmScrap() {
     scrapInit();
 }
 
-if (!window.SPA) {
-    initSortControls(scrapInit);
-    initScrapSearch();
-    startPage(scrapInit);
-}
+initSortControls(scrapInit);
+initCardSearch();
+startPage(scrapInit);

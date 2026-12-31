@@ -12,6 +12,27 @@
 </head>
 
 <body class="fight">
+	<template id="card-template">
+		<button type="button" class="card">
+			<h3></h3>
+			<div class="art">
+				<img class="art-image" alt="">
+				<span class="serial" hidden></span>
+				<span class="badge" hidden></span>
+			</div>
+			<div class="tag"></div>
+			<div class="stat" data-stat="EFF"><span>EFF</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="stat" data-stat="STY"><span>STY</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="stat" data-stat="IMP"><span>IMP</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="tag note" hidden></div>
+		</button>
+	</template>
+	<template id="card-back-template">
+		<div class="card-back">
+			<div class="card-back-logo"><img src="assets/logos/logo-transparent.png" alt=""></div>
+		</div>
+	</template>
+
 	<!-- Faint triangles in the background -->
 	<div class="triangles" aria-hidden="true">
 		<i></i><i></i><i></i><i></i><i></i><i></i>
@@ -58,7 +79,7 @@
 	<section class="play-table">
 		<div id="tableCards" class="table-cards"></div>
 		<p id="tableText"></p>
-		<div id="tableButtons" class="row" hidden>
+		<div id="tableButtons" class="row">
 			<button class="button" onclick="back()">Back</button>
 			<button id="aloneBtn" class="button" onclick="alone()">Play opener alone</button>
 		</div>
@@ -92,7 +113,7 @@
 	</aside>
 
 	<!-- Shown when the fight is over -->
-	<section id="result" class="result-overlay" hidden>
+	<dialog id="result" class="result-overlay">
 		<div class="result-box">
 			<h2 id="resText"></h2>
 			<div class="row">
@@ -100,7 +121,7 @@
 				<a class="button" href="index.html">Menu</a>
 			</div>
 		</div>
-	</section>
+	</dialog>
 
 	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
 	<script src="scripts/data.js"></script>

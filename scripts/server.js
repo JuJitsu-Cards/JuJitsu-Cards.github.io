@@ -12,13 +12,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // Add a provider's id here once it works, and its button appears on the login page and in Settings.
 const ENABLED_PROVIDERS = ["discord", "github", "gitlab", "google", "twitch"];
 
-const PROVIDER_NAMES = {
-    discord: "Discord",
-    github: "GitHub",
-    gitlab: "GitLab",
-    google: "Google",
-    twitch: "Twitch",
-};
+document.documentElement.dataset.providers = ENABLED_PROVIDERS.join(" ");
 
 // Your save, as the server last told us. The pages read it with getSave().
 let STATE = null;

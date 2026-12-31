@@ -6,14 +6,8 @@ function testSettingsMsg() {
 
 function showReveal(title, copies) {
     $("revealTitle").textContent = title;
-    const hint = $("revealHint");
-    if (hint) {
-        hint.hidden = true;
-    }
-
-    $("settingsReveal").innerHTML = copies.map((copy) => {
-        return card(copyView(copy), kindOf(copy), { cls: " reveal" });
-    }).join("");
+    $("revealHint").hidden = true;
+    renderCards($("settingsReveal"), copies);
 }
 
 function settingsInit() {
@@ -24,21 +18,11 @@ function settingsInit() {
     store.set("jc_msg", "");
 
     $("settingBeltName").textContent = beltName(save.belt);
-    const beltStat = $("settingBeltStat");
-    if (beltStat) {
-        beltStat.textContent = beltName(save.belt);
-    }
+    $("settingBeltStat").textContent = beltName(save.belt);
     $("settingTokens").textContent = save.tokens;
     $("settingCards").textContent = save.copies.length;
     $("settingsBelt").value = save.belt;
     $("adminTools").hidden = !admin;
-    const intro = $("settingsIntro");
-    if (intro) {
-        intro.textContent = admin
-            ? "Your account, your save, and a few extra tools."
-            : "Your account and save settings.";
-    }
-
     identitiesInit();
 
     sb.auth.getUser().then(({ data }) => {
@@ -103,10 +87,6 @@ function setBelt() {
     devAction("dev_set_belt", { p_belt: $("settingsBelt").value });
 }
 
-function cancelReset() {
-    $("resetConfirm").open = false;
-}
-
 async function resetSave() {
     $("resetConfirm").open = false;
 
@@ -119,55 +99,24 @@ async function resetSave() {
 
 // ---------- Login methods ----------
 
-function renderIdentityRow(name, provider, linked, canUnlink) {
-    const status = linked
-        ? '<span class="identity-status linked">Linked</span>'
-        : '<span class="identity-status">Not linked</span>';
-    const action = provider === "email"
-        ? '<span class="identity-fixed">Primary</span>'
-        : linked
-            ? `<button class="button identity-action" onclick="unlinkProvider('${provider}')" ${canUnlink ? "" : "disabled"}>Unlink</button>`
-            : `<button class="button identity-action" onclick="linkProvider('${provider}')">Link</button>`;
-
-    return `
-        <div class="identity-row">
-            <div class="identity-main">
-                <span class="identity-icon">${providerIcon(provider)}</span>
-                <div class="identity-text">
-                    <span class="identity-name">${name}</span>
-                    ${status}
-                </div>
-            </div>
-            ${action}
-        </div>
-    `;
-}
-
-// Shows "Email" if you have it, and every provider that is turned on, with Link / Unlink
+// The rows, icons and Link / Unlink states are in settings.html and driven by these attributes
 async function identitiesInit() {
-    const list = $("identityList");
     const { data, error } = await sb.auth.getUserIdentities();
 
     if (error) {
-        list.textContent = error.message;
+        setPageMsg("settingsMsg", error.message);
         return;
     }
 
-    const identities = data.identities;
-    const linked = (provider) => identities.some((identity) => identity.provider === provider);
-    const canUnlink = identities.length >= 2;
-    const rows = [];
+    const providers = data.identities.map((identity) => identity.provider);
+    document.documentElement.dataset.identities = providers.join(" ");
 
-    if (linked("email")) {
-        rows.push(renderIdentityRow("Email", "email", true, false));
-    }
-
-    ENABLED_PROVIDERS.forEach((provider) => {
-        const name = PROVIDER_NAMES[provider];
-        rows.push(renderIdentityRow(name, provider, linked(provider), canUnlink));
+    document.querySelectorAll("#identityList .identity-row").forEach((row) => {
+        row.toggleAttribute("data-linked", providers.includes(row.dataset.provider));
     });
-
-    list.innerHTML = rows.join("");
+    document.querySelectorAll("#identityList .identity-action.unlink").forEach((button) => {
+        button.disabled = providers.length < 2;
+    });
 }
 
 async function linkProvider(provider) {
@@ -186,10 +135,9 @@ async function unlinkProvider(provider) {
     const identity = data.identities.find((item) => item.provider === provider);
     const { error } = await sb.auth.unlinkIdentity(identity);
 
-    setPageMsg("settingsMsg", error ? error.message : PROVIDER_NAMES[provider] + " was unlinked.");
+    const name = document.querySelector(`#identityList [data-provider="${provider}"] .identity-name`).textContent;
+    setPageMsg("settingsMsg", error ? error.message : name + " was unlinked.");
     identitiesInit();
 }
 
-if (!window.SPA) {
-    startPage(settingsInit);
-}
+startPage(settingsInit);

@@ -33,6 +33,17 @@
     display: none !important
 }
 
+.icon-sprite {
+    display: none
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex: 0 0 auto
+}
+
 body {
   margin: 0;
   text-align: center;
@@ -271,14 +282,6 @@ input.button::placeholder {
 .sort-control label {
     font-size: 0.85rem;
     margin-right: 4px
-}
-
-[data-sort-dir]::before {
-    content: "↑ Ascending"
-}
-
-[data-sort-dir][data-dir="desc"]::before {
-    content: "↓ Descending"
 }
 
 select.button {
@@ -734,12 +737,6 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     flex: 0 0 auto
 }
 
-@media (max-width: 400px) {
-    .provider-grid {
-        grid-template-columns: 1fr
-    }
-}
-
 /* Settings: login methods */
 .identity-row {
     display: flex;
@@ -760,8 +757,8 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
 
 .page-message {
     position: fixed;
-    bottom: 80px;
-    right: 20px;
+    inset: auto 20px 80px auto;
+    margin: 0;
     z-index: 110;
     display: flex;
     align-items: flex-start;
@@ -769,10 +766,6 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     max-width: min(360px, calc(100% - 40px));
     border: 1px solid var(--accent);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-
-.page-message[hidden] {
-    display: none !important;
 }
 
 .message-text {
@@ -1033,11 +1026,12 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     box-shadow: 0 0 0 3px rgba(119, 119, 119, 0.12);
 }
 
-.identity-status.linked {
+.identity-status[data-state="linked"] {
+    display: none;
     color: #9be3a0;
 }
 
-.identity-status.linked::before {
+.identity-status[data-state="linked"]::before {
     background: var(--good);
     box-shadow: 0 0 0 3px rgba(102, 187, 106, 0.14);
 }
@@ -1128,3 +1122,74 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     font-size: 0.85rem;
     color: var(--second-text-color);
 }
+
+#deckSearch:target,
+#scrapSearch:target {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Declarative login and provider visibility */
+.login-page[data-step="login"] #codeBox,
+.login-page[data-step="code"] #authForm {
+    display: none;
+}
+
+#providers {
+    display: none;
+}
+
+:root[data-providers]:not([data-providers=""]) #providers {
+    display: flex;
+}
+
+:root:not([data-providers~="discord"]) [data-provider="discord"],
+:root:not([data-providers~="facebook"]) [data-provider="facebook"],
+:root:not([data-providers~="github"]) [data-provider="github"],
+:root:not([data-providers~="gitlab"]) [data-provider="gitlab"],
+:root:not([data-providers~="google"]) [data-provider="google"],
+:root:not([data-providers~="twitch"]) [data-provider="twitch"],
+:root:not([data-providers~="x"]) [data-provider="x"] {
+    display: none !important;
+}
+
+.identity-row {
+    display: none;
+}
+
+:root[data-identities~="email"] .identity-row[data-provider="email"],
+:root[data-providers~="discord"] .identity-row[data-provider="discord"],
+:root[data-providers~="github"] .identity-row[data-provider="github"],
+:root[data-providers~="gitlab"] .identity-row[data-provider="gitlab"],
+:root[data-providers~="google"] .identity-row[data-provider="google"],
+:root[data-providers~="twitch"] .identity-row[data-provider="twitch"] {
+    display: flex;
+}
+
+.identity-row .identity-status[data-state="unlinked"] {
+    display: none;
+}
+
+.identity-row:not([data-linked]) .identity-status[data-state="unlinked"],
+.identity-row[data-linked] .identity-status[data-state="linked"] {
+    display: inline-flex;
+}
+
+.identity-row .identity-action {
+    display: none;
+}
+
+.identity-row:not([data-linked]) .identity-action.link,
+.identity-row[data-linked] .identity-action.unlink {
+    display: inline-flex;
+}
+
+dialog.confirm-box {
+    color: var(--text-color);
+    padding: 14px;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+

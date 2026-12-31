@@ -11,23 +11,52 @@
 </head>
 
 <body>
+	<template id="card-template">
+		<button type="button" class="card">
+			<h3></h3>
+			<div class="art">
+				<img class="art-image" alt="">
+				<span class="serial" hidden></span>
+				<span class="badge" hidden></span>
+			</div>
+			<div class="tag"></div>
+			<div class="stat" data-stat="EFF"><span>EFF</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="stat" data-stat="STY"><span>STY</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="stat" data-stat="IMP"><span>IMP</span><i><b style="--v:0"></b></i><em></em></div>
+			<div class="tag note" hidden></div>
+		</button>
+	</template>
+	<template id="belt-section-template">
+		<section class="belt-section">
+			<h3></h3>
+			<div class="grid"></div>
+			<p class="summary" hidden></p>
+		</section>
+	</template>
+
 	<header>
 		<h1>◈ Scrap ◈</h1>
 		<p>Turn cards into tokens. A scrapped card is destroyed for good, and so is its number.</p>
 	</header>
 
 	<div class="wrapper">
-		<div id="scrapMsg" class="message page-message" role="status" hidden>
+		<div id="scrapMsg" class="message page-message" popover="manual" role="status">
 			<span class="message-text"></span>
-			<button class="message-close" type="button" onclick="hidePageMsg('scrapMsg')" aria-label="Dismiss message">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="16" width="16" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+			<button class="message-close" type="button" popovertarget="scrapMsg" popovertargetaction="hide"
+				aria-label="Dismiss message">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="16" width="16" fill="currentColor"
+					aria-hidden="true">
+					<path
+						d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+				</svg>
 			</button>
 		</div>
 		<p class="summary">Tokens: <b id="scrapTokens">0</b> · Normal = 1 token, Holo = 2, Foil = 3, Holofoil = 4</p>
 
 		<div class="row search-control">
 			<label for="scrapSearch">🔍 Search</label>
-			<input id="scrapSearch" class="button" type="search" placeholder="Card name or type..." autocomplete="off">
+			<input id="scrapSearch" class="button" type="search" placeholder="Card name or type..." autocomplete="off"
+				data-search-roots="scrapCards">
 		</div>
 		<div class="row sort-control">
 			<label for="scrapSort">Sort inside belts</label>
@@ -40,12 +69,15 @@
 				<option value="score">Strongest</option>
 				<option value="rarity">Rarity</option>
 			</select>
-			<button type="button" class="button" data-sort-dir></button>
+			<select class="button" data-sort-dir aria-label="Sort direction">
+				<option value="1">↑ Ascending</option>
+				<option value="-1">↓ Descending</option>
+			</select>
 		</div>
 
 		<div class="belt-layout">
 			<nav class="belt-sidebar" aria-label="Belts">
-				<button type="button" class="button" onclick="focusSearch('scrapSearch')">🔍 Search</button>
+				<a class="button" href="#scrapSearch">🔍 Search</a>
 				<a class="button" href="#scrap-extras">Extras</a>
 				<a class="button" href="#scrap-yellow">Yellow</a>
 				<a class="button" href="#scrap-orange">Orange</a>
@@ -59,14 +91,15 @@
 		</div>
 	</div>
 
+	<dialog id="scrapConfirm" class="confirm-box">
+		<p id="confirmText"></p>
+		<form method="dialog" class="row">
+			<button class="button" onclick="confirmScrap()">Yes, destroy them forever</button>
+			<button class="button">Cancel</button>
+		</form>
+	</dialog>
+
 	<div class="scrap-bar">
-		<div id="scrapConfirm" class="confirm-box" hidden>
-			<p id="confirmText"></p>
-			<div class="row">
-				<button class="button" onclick="confirmScrap()">Yes, destroy them forever</button>
-				<button class="button" onclick="cancelScrap()">Cancel</button>
-			</div>
-		</div>
 		<p id="scrapSummary" class="summary"></p>
 		<div class="row">
 			<button id="scrapButton" class="button" onclick="askScrap()" disabled>Scrap selected</button>

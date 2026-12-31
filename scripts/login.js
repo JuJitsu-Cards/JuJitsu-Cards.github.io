@@ -14,14 +14,12 @@ function loginDetails() {
 function showCodeBox(email) {
     pendingCodeEmail = email;
     $("codeEmail").textContent = email;
-    $("authForm").hidden = true;
-    $("codeBox").hidden = false;
+    document.querySelector(".login-page").dataset.step = "code";
     $("code").focus();
 }
 
 function showEmailForm() {
-    $("codeBox").hidden = true;
-    $("authForm").hidden = false;
+    document.querySelector(".login-page").dataset.step = "login";
     $("email").focus();
 }
 
@@ -94,18 +92,6 @@ sb.auth.getSession().then(({ data }) => {
     }
 });
 
-$("password").addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        logIn();
-    }
-});
-
-$("code").addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        confirmCode();
-    }
-});
-
 // Log in (or sign up) with another account, like Discord or Google
 async function loginWith(provider) {
     const { error } = await sb.auth.signInWithOAuth({
@@ -117,14 +103,3 @@ async function loginWith(provider) {
         loginMessage(error.message);
     }
 }
-
-// Only show the providers that are turned on in server.js, with their icon
-document.querySelectorAll("#providers .provider").forEach((button) => {
-    const provider = button.dataset.provider;
-    button.hidden = !ENABLED_PROVIDERS.includes(provider);
-    const icon = providerIcon(provider);
-    if (icon.startsWith("<svg")) {
-        button.insertAdjacentHTML("afterbegin", icon);
-    }
-});
-$("providers").hidden = ENABLED_PROVIDERS.length === 0;

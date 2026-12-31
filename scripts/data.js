@@ -12,13 +12,6 @@ const FN = {
     A: "Any"
 };
 
-const IC = {
-    S: "👊",
-    L: "🔒",
-    C: "🌀",
-    P: "📍"
-};
-
 // The order of the belts, from the first to the last
 const BELTS = ["yellow", "orange", "green", "blue", "purple", "brown", "black"];
 

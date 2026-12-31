@@ -3,14 +3,10 @@
 
 const sumOf = (items, getValue) => items.reduce((total, item) => total + getValue(item), 0);
 
-function beltLabel(belt) {
-    return typeof beltName === "function" ? beltName(belt) : belt;
-}
-
-function deckSections(save, kind, listName, pickFn, idPrefix) {
+function deckSections(save, kind, idPrefix) {
     return BELTS.map((belt) => ({
         id: `${idPrefix}-${belt}`,
-        title: beltLabel(belt),
+        title: beltName(belt),
         empty: `You don't own any ${kind === "o" ? "openers" : "endings"} of this belt yet.`,
         copies: save.copies
             .filter((copy) => kindOf(copy) === kind && cardOf(copy).belt === belt)
@@ -21,7 +17,7 @@ function deckSections(save, kind, listName, pickFn, idPrefix) {
 function deckCardHtml(copy, kind, pickFn) {
     return card(copyView(copy), kind, {
         tag: "button",
-        attr: `onclick="${pickFn}(${copy.serial})" data-serial="${copy.serial}"`
+        onclick: `${pickFn}(${copy.serial})`
     });
 }
 
@@ -74,18 +70,16 @@ function deckInit() {
 
     renderSections(
         $("deckOpeners"),
-        deckSections(save, "o", "deck", "pick", "openers"),
+        deckSections(save, "o", "openers"),
         (copy) => deckCardHtml(copy, "o", "pick"),
         (node, copy) => node.classList.toggle("selected", pickedCard(save, copy, "deck"))
     );
     renderSections(
         $("deckEndings"),
-        deckSections(save, "e", "endingDeck", "pickEnding", "endings"),
+        deckSections(save, "e", "endings"),
         (copy) => deckCardHtml(copy, "e", "pickEnding"),
         (node, copy) => node.classList.toggle("selected", pickedCard(save, copy, "endingDeck"))
     );
-
-    refreshDeckSearch();
     window.scrollTo(0, scrollY);
 }
 
@@ -119,17 +113,6 @@ function pickEnding(serial) {
 }
 
 const ownedOf = (save, kind) => bestCopyPerCard(save.copies.filter((copy) => kindOf(copy) === kind));
-
-let deckQuery = "";
-
-const refreshDeckSearch = () => applyCardSearch(["deckOpeners", "deckEndings"], deckQuery);
-
-function initDeckSearch() {
-    $("deckSearch").addEventListener("input", (event) => {
-        deckQuery = event.target.value;
-        refreshDeckSearch();
-    });
-}
 
 function clearDeck() {
     const save = getSave();
@@ -167,8 +150,9 @@ function strongestOpeners(owned) {
 
 function strong() {
     const save = getSave();
-    const visibleOpeners = ownedOf(save, "o").filter((copy) => matchesCardQuery(copy, deckQuery));
-    const visibleEndings = ownedOf(save, "e").filter((copy) => matchesCardQuery(copy, deckQuery));
+    const query = $("deckSearch").value;
+    const visibleOpeners = ownedOf(save, "o").filter((copy) => matchesCardQuery(copy, query));
+    const visibleEndings = ownedOf(save, "e").filter((copy) => matchesCardQuery(copy, query));
 
     if (!visibleOpeners.length && !visibleEndings.length) {
         store.set("jc_msg", "No cards match your search.");
@@ -190,8 +174,6 @@ function strong() {
     deckInit();
 }
 
-if (!window.SPA) {
-    initSortControls(deckInit);
-    initDeckSearch();
-    startPage(deckInit);
-}
+initSortControls(deckInit);
+initCardSearch();
+startPage(deckInit);

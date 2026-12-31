@@ -4,10 +4,7 @@
 function showReveal(title, copies) {
     $("revealTitle").textContent = title;
     $("revealTitle").hidden = false;
-
-    $("reveal").innerHTML = copies.map((copy) => {
-        return card(copyView(copy), kindOf(copy), { cls: " reveal" });
-    }).join("");
+    renderCards($("reveal"), copies);
 }
 
 function hoursAndMinutes(milliseconds) {
@@ -83,6 +80,4 @@ function promoteNow() {
     packAction(() => promote(), () => "You are now " + beltName(getSave().belt) + " belt! Here is your free pack");
 }
 
-if (!window.SPA) {
-    startPage(packsInit);
-}
+startPage(packsInit);
