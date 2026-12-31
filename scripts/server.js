@@ -107,7 +107,7 @@ async function startPage(init) {
     } catch (error) {
         const message = document.querySelector(".message");
         if (message) {
-            message.textContent = "Could not reach the server: " + error.message;
+            setPageMsg(message.id, "Could not reach the server: " + error.message);
         }
         return;
     }

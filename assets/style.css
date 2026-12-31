@@ -677,20 +677,26 @@ button.card.belt-black:hover:not([disabled]) { box-shadow: 0 0 0 2px #e5e5e5, 0 
     max-width: 1040px;
 }
 
-#settingsMsg {
+.page-message {
     position: fixed;
     bottom: 80px;
     right: 20px;
     z-index: 110;
     display: flex;
+    align-items: flex-start;
     gap: 12px;
     max-width: min(360px, calc(100% - 40px));
     border: 1px solid var(--accent);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-#settingsMsg[hidden] {
-    display: none;
+.page-message[hidden] {
+    display: none !important;
+}
+
+.message-text {
+    flex: 1;
+    min-width: 0;
 }
 
 .message-close {

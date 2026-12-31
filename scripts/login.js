@@ -1,7 +1,7 @@
 // Login page: log in, or create an account and confirm the email with the code we send.
 
 function loginMessage(text) {
-    $("loginMsg").textContent = text;
+    setPageMsg("loginMsg", text);
 }
 
 function loginDetails() {

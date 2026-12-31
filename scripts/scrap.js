@@ -63,7 +63,7 @@ function scrapInit() {
         }
     });
 
-    $("scrapMsg").textContent = store.get("jc_msg", "");
+    setPageMsg("scrapMsg", store.get("jc_msg", ""));
     store.set("jc_msg", "");
     $("scrapTokens").textContent = save.tokens;
 

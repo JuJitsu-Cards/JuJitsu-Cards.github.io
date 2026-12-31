@@ -1,17 +1,7 @@
-﻿function setSettingsMsg(text) {
-    const box = $("settingsMsg");
-    $("settingsMsgText").textContent = text || "";
-    box.hidden = !text;
-}
-
-function hideSettingsMsg() {
-    setSettingsMsg("");
-}
-
-const EXAMPLE_MESSAGE = "You have been a bit silly with your tokens. Please be more careful.";
+﻿const EXAMPLE_MESSAGE = "You have been a bit silly with your tokens. Please be more careful.";
 
 function testSettingsMsg() {
-    setSettingsMsg(EXAMPLE_MESSAGE);
+    setPageMsg("settingsMsg", EXAMPLE_MESSAGE);
 }
 
 function showReveal(title, copies) {
@@ -30,7 +20,7 @@ function settingsInit() {
     const save = getSave();
     const admin = isAdmin();
 
-    setSettingsMsg(store.get("jc_msg", ""));
+    setPageMsg("settingsMsg", store.get("jc_msg", ""));
     store.set("jc_msg", "");
 
     $("settingBeltName").textContent = beltName(save.belt);
@@ -63,7 +53,7 @@ async function devAction(name, args) {
         settingsInit();
         return { ok: true, data };
     } catch (error) {
-        setSettingsMsg(error.message.includes("Admin only")
+        setPageMsg("settingsMsg", error.message.includes("Admin only")
             ? "The testing tools only work for an admin account."
             : error.message);
         return { ok: false };
@@ -101,7 +91,7 @@ async function giveAllCards() {
     const result = await devAction("dev_give_cards", { p_card_ids: ids, p_versions: ids.map(rollVersionLocal) });
 
     if (result.ok) {
-        setSettingsMsg(`Added ${result.data.length} cards (one copy of every card).`);
+        setPageMsg("settingsMsg", `Added ${result.data.length} cards (one copy of every card).`);
         $("revealHint").hidden = false;
     }
 }
@@ -120,7 +110,7 @@ async function resetSave() {
     const result = await devAction("dev_reset");
 
     if (result.ok) {
-        setSettingsMsg("Account reset. Your starter pack is waiting on the Packs page.");
+        setPageMsg("settingsMsg", "Account reset. Your starter pack is waiting on the Packs page.");
     }
 }
 
@@ -195,7 +185,7 @@ async function linkProvider(provider) {
     });
 
     if (error) {
-        setSettingsMsg(error.message);
+        setPageMsg("settingsMsg", error.message);
     }
 }
 
@@ -204,7 +194,7 @@ async function unlinkProvider(provider) {
     const identity = data.identities.find((item) => item.provider === provider);
     const { error } = await sb.auth.unlinkIdentity(identity);
 
-    setSettingsMsg(error ? error.message : PROVIDER_NAMES[provider] + " was unlinked.");
+    setPageMsg("settingsMsg", error ? error.message : PROVIDER_NAMES[provider] + " was unlinked.");
     identitiesInit();
 }
 

@@ -33,7 +33,7 @@ function deckStatus(save) {
     const pickedOpeners = deckCopies(save, "deck");
     const pickedEndings = deckCopies(save, "endingDeck");
 
-    $("deckMsg").textContent = store.get("jc_msg", "");
+    setPageMsg("deckMsg", store.get("jc_msg", ""));
     store.set("jc_msg", "");
 
     // The HP of this deck (it depends on the highest belt in it)

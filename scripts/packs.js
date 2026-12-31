@@ -19,7 +19,7 @@ function packsInit() {
     const save = getSave();
     const progress = beltProgress(save);
 
-    $("packMsg").textContent = store.get("jc_msg", "");
+    setPageMsg("packMsg", store.get("jc_msg", ""));
     store.set("jc_msg", "");
 
     $("beltName").textContent = beltName(save.belt);
@@ -63,7 +63,7 @@ async function packAction(action, title) {
         packsInit();
         showReveal(typeof title === "function" ? title() : title, copies);
     } catch (error) {
-        $("packMsg").textContent = error.message;
+        setPageMsg("packMsg", error.message);
     }
 }
 

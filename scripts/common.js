@@ -1,5 +1,21 @@
 const $ = (id) => document.getElementById(id);
 
+function setPageMsg(id, text) {
+    const box = $(id);
+    if (!box) return;
+    const textEl = box.querySelector(".message-text");
+    if (textEl) {
+        textEl.textContent = text || "";
+    } else {
+        box.textContent = text || "";
+    }
+    box.hidden = !text;
+}
+
+function hidePageMsg(id) {
+    setPageMsg(id, "");
+}
+
 document.addEventListener("error", (event) => {
     const img = event.target;
     if (img instanceof HTMLImageElement && img.classList.contains("art-image")) {
